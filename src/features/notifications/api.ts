@@ -23,3 +23,15 @@ export function markNotificationRead(id: string) {
 export function markAllNotificationsRead() {
   return api<unknown>("PATCH", "/in-app-notifications/read/all");
 }
+
+/** Lifecycle messages by email / WhatsApp, and offers. Trip and sign-in messages ignore these. */
+export type NotificationPreferences = { email: boolean; whatsapp: boolean; promotions: boolean };
+
+export function getNotificationPreferences() {
+  return api<NotificationPreferences>("GET", "/notification-preferences");
+}
+
+/** Send only what changed. 422 if email and WhatsApp would both be off. */
+export function updateNotificationPreferences(changes: Partial<NotificationPreferences>) {
+  return api<unknown>("PATCH", "/notification-preferences", changes);
+}

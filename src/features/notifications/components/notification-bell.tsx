@@ -104,8 +104,8 @@ function Panel({ onNavigate }: { onNavigate: () => void }) {
       </div>
       <div className="flex items-center justify-between border-t-2 border-dashed border-tear bg-stock px-5 py-1">
         <span className="type-stub text-muted">Last 30 days</span>
-        <Link href="/profile" onClick={onNavigate} className="py-3 text-[14px] font-semibold text-link">
-          Email settings →
+        <Link href="/profile#notifications" onClick={onNavigate} className="py-3 text-[14px] font-semibold text-link">
+          Notification settings →
         </Link>
       </div>
     </>
