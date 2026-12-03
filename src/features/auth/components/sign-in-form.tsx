@@ -8,7 +8,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { TextLink } from "@/components/ui/text-link";
 import { ApiError } from "@/lib/api";
-import { GOOGLE_SIGN_IN_URL, signIn, signUp } from "../api";
+import { GOOGLE_SIGN_IN_URL, googleSignInUrl, signIn, signUp } from "../api";
 import { OTP_LENGTH, OTP_LIFETIME_MINUTES, safeNext } from "../lib";
 import { setChallenge, setNextAfterGoogle, useSession } from "../session";
 import { GoogleMark } from "./google-mark";
@@ -85,7 +85,13 @@ export function SignInForm({ next, error }: { next: string; error?: string }) {
     <>
       <div className="mt-6 flex flex-col gap-5">
         <Button asChild variant="secondary" fullWidth>
-          <a href={GOOGLE_SIGN_IN_URL} onClick={() => setNextAfterGoogle(next)}>
+          <a
+            href={GOOGLE_SIGN_IN_URL}
+            onClick={(e) => {
+              setNextAfterGoogle(next);
+              e.currentTarget.href = googleSignInUrl();
+            }}
+          >
             <GoogleMark />
             Continue with Google
           </a>

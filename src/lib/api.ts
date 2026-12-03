@@ -32,8 +32,8 @@ export type Paginated<T> = {
 
 const DEVICE_KEY = "ghumbo_device";
 
-/** Stable per-browser id the backend stores on each session. */
-function deviceId() {
+/** Stable per-browser id the backend stores on each session (new-device sign-in alerts). */
+export function deviceId() {
   try {
     let id = localStorage.getItem(DEVICE_KEY);
     if (!id) {
