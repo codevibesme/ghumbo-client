@@ -33,7 +33,6 @@ import {
   refundPreview,
 } from "@/features/bookings/lib";
 import type { UserBooking } from "@/features/bookings/types";
-import { shortName } from "@/features/tours/mappers";
 import { useToday } from "@/lib/use-today";
 
 /** After this long still unpaid, the confirming screen says it's taking a while. */
@@ -132,7 +131,7 @@ const shift = (iso: string, days: number) => formatShortDate(new Date(Date.parse
 
 function Success({ booking: b, user }: { booking: UserBooking; user: User }) {
   const today = useToday();
-  const name = shortName(b.tripName);
+  const name = b.tripName;
   const refund = today ? refundPreview(b, today) : null;
   const far = today ? daysUntil(b.startDate, today) > 30 : true;
   const steps = [

@@ -18,7 +18,7 @@ import type {
  * from the trip; older rows without them fall back to what the itinerary says.
  */
 
-/** "Darjeeling: Queen of the Hills" → "Darjeeling", for breadcrumbs and short labels. */
+/** "Darjeeling: Queen of the Hills" → "Darjeeling", for breadcrumbs and trip-page labels. Bookings show the full name. */
 export function shortName(name: string) {
   return name.split(/[:,&]/)[0].trim();
 }

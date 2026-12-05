@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/variants";
 import { dateRange, formatShortDate, formatStamp } from "@/features/account/lib";
-import { shortName } from "@/features/tours/mappers";
 import { cn } from "@/lib/cn";
 import { amountLabel, bookingHref, cancelledRefund, daysUntil, departsIn, firstNames, travellersWord } from "../lib";
 import type { UserBooking } from "../types";
@@ -24,7 +23,7 @@ export function PendingCard({ booking: b, onGone }: { booking: UserBooking; onGo
       </span>
       <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1">
         <h3 className="m-0 text-[17px] font-bold leading-[1.25]">
-          {shortName(b.tripName)} · {formatShortDate(b.startDate)}
+          {b.tripName} · {formatShortDate(b.startDate)}
         </h3>
         <p className="m-0 text-[14px] leading-[1.4] text-muted">
           {b.code} · nothing charged yet. {b.travelerCount === 1 ? "Seat" : "Seats"} held for{" "}
@@ -107,7 +106,7 @@ export function MissedRow({ booking: b }: { booking: UserBooking }) {
         <span className="flex flex-wrap items-center gap-2.5">
           <Badge tone="muted">Expired</Badge>
           <span className="text-[16px] font-bold leading-[1.25]">
-            {shortName(b.tripName)} · {formatShortDate(b.startDate)}
+            {b.tripName} · {formatShortDate(b.startDate)}
           </span>
         </span>
         <span className="font-mono text-[12px] font-medium uppercase leading-[1.3] tracking-[0.04em] text-muted">
@@ -129,7 +128,7 @@ export function CancelledRow({ booking: b }: { booking: UserBooking }) {
     <article className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-ticket border-[1.5px] border-tear bg-card px-5 py-[18px]">
       <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1">
         <span className="text-[16px] font-bold leading-[1.25] text-muted line-through">
-          {shortName(b.tripName)} · {formatShortDate(b.startDate)}
+          {b.tripName} · {formatShortDate(b.startDate)}
         </span>
         <span className="font-mono text-[12px] font-medium uppercase leading-[1.3] tracking-[0.04em] text-muted">
           {b.code}
