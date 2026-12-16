@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 
 /*
  * Archivo for next/og share cards. ImageResponse can't read the site's
@@ -29,6 +30,9 @@ async function googleFont(family: string, text?: string) {
  * Every text node must set the matching fontWeight, or the renderer falls back.
  */
 export async function ogFonts() {
+  // Cached so share-image routes can be prerendered (cacheComponents forbids uncached fetches there).
+  "use cache";
+  cacheLife("max");
   const [display, body, rupee] = await Promise.all([
     googleFont("Archivo:wdth,wght@125,800"),
     googleFont("Archivo:wght@500"),
