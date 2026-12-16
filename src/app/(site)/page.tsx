@@ -32,8 +32,8 @@ export default async function Home() {
 
   const [trips, countries, upcoming] = await Promise.all([getAllTrips(), getCountries(), getUpcomingDepartures()]);
   const listable = trips.filter(isListable);
-  // "Leaving soon": the next four departures across all trips, as on the design.
-  const boardRows = upcoming.slice(0, 4).map(toUpcomingBoardRow);
+  // "Leaving soon": the next ten departures across all trips.
+  const boardRows = upcoming.slice(0, 10).map(toUpcomingBoardRow);
   const priceFrom = listable.length ? Math.min(...listable.map((t) => t.startingPrice.amount)) : null;
   // Hero ticket: a Ghumbo pick if there is one, else the next departure out.
   const pick = listable.find((t) => t.isRecommended);
@@ -43,12 +43,9 @@ export default async function Home() {
     listable.toSorted((a, b) => Number(Boolean(b.isRecommended)) - Number(Boolean(a.isRecommended))),
   ).slice(0, 6);
 
-  // Destination cards: live places, with their trips grouped from the one catalog request, then coming-soon ones.
+  // Destination cards: live places only, with their trips grouped from the one catalog request.
   const liveCountries = countries.filter((c) => c.status === "live");
-  const [destinations, soon] = await Promise.all([
-    Promise.all(liveCountries.map((c) => getDestinations(countrySlug(c)))).then((d) => d.flat()),
-    Promise.all(liveCountries.map((c) => getDestinations(countrySlug(c), "coming_soon"))).then((d) => d.flat()),
-  ]);
+  const destinations = await Promise.all(liveCountries.map((c) => getDestinations(countrySlug(c)))).then((d) => d.flat());
   // Busiest place first, as on the design (West Bengal, then Andaman).
   const places = destinations
     .map((d) => ({ destination: d, trips: trips.filter((t) => t.destination?.slug === d.slug) }))
@@ -170,25 +167,6 @@ export default async function Home() {
                 />
               );
             })}
-            {/* The design's waitlist card; it opens the coming-soon page (T05), which holds the waitlist. */}
-            {soon.map((d) => (
-              <DestinationTicket
-                key={d.id}
-                href={destinationHref(d)}
-                name={d.name}
-                blurb={firstSentence(d.overview)}
-                badge="Opening soon"
-                badgeTone="outline"
-                image={null}
-                facts={[
-                  ...(d.bestTime ? [{ label: "Best time", value: d.bestTime }] : []),
-                  { label: "Trips", value: "Dates soon" },
-                ]}
-                priceLabel="Waitlist"
-                price="Free to join"
-                cta="Join the waitlist →"
-              />
-            ))}
           </div>
         </section>
       )}

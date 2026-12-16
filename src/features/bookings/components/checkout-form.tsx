@@ -119,7 +119,10 @@ export function CheckoutForm({
     if (!user || pending) return;
     if (held) return reopen(user, held.bookingId);
     const errors = checkErrors(count, max, new FormData(event.currentTarget).get("consent") === "on");
-    if (Object.keys(errors).length) return setErrors(errors);
+    if (Object.keys(errors).length) {
+      setErrors(errors);
+      return showFirstError(event.currentTarget);
+    }
 
     setPending(true);
     setErrors({});
@@ -182,7 +185,7 @@ export function CheckoutForm({
 
           <Step n={2} title="Where we send the good stuff">
             <p className="m-0 text-[15px] leading-normal text-muted">
-              Your receipt, invoice and trip pack go here. Your coordinator texts this number on day one.
+              Your booking confirmation, receipt and trip emails go here.
             </p>
             <dl className="m-0 flex flex-wrap gap-x-8 gap-y-3">
               <ContactFact label="Email">{user?.email ?? <span className="text-muted">Not added</span>}</ContactFact>
@@ -195,7 +198,7 @@ export function CheckoutForm({
             </dl>
           </Step>
 
-          <RefundStep errors={e} />
+          <RefundStep errors={e} onConsent={() => setErrors((prev) => ({ ...prev, consent: undefined }))} />
         </fieldset>
       </form>
 
@@ -216,6 +219,19 @@ export function CheckoutForm({
       </div>
     </div>
   );
+}
+
+/**
+ * The Pay button sits in the summary, often a screen away from the field that stopped it:
+ * bring the first error into view, and put focus on the consent box when that's the one.
+ */
+function showFirstError(form: HTMLFormElement) {
+  requestAnimationFrame(() => {
+    const first = form.querySelector<HTMLElement>("[data-error]");
+    if (!first) return;
+    first.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (first.dataset.error === "consent") form.querySelector<HTMLInputElement>('input[name="consent"]')?.focus({ preventScroll: true });
+  });
 }
 
 const prefill = (u: User) => ({ name: fullName(u), email: u.email, contact: u.phone });
@@ -340,7 +356,7 @@ function TravellersStep({
             </Button>
           )}
           {error && (
-            <p role="alert" className="m-0 type-small text-red">
+            <p role="alert" data-error="travellers" className="m-0 type-small text-red">
               {error}
             </p>
           )}
@@ -353,7 +369,7 @@ function TravellersStep({
 const BANDS = ["30+ days out", "15–29 days", "7–14 days", "Under 7 days"];
 
 /** 03 · the refund table, consent, and any form-level error. */
-function RefundStep({ errors: e }: { errors: Errors }) {
+function RefundStep({ errors: e, onConsent }: { errors: Errors; onConsent: () => void }) {
   return (
     <Step n={3} title="If plans change">
       <dl className="m-0 grid grid-cols-2 overflow-hidden rounded-ticket border-[1.5px] border-line md:grid-cols-4">
@@ -379,7 +395,12 @@ function RefundStep({ errors: e }: { errors: Errors }) {
         move to another date.
       </p>
       <div className="flex flex-col gap-1">
-        <Checkbox name="consent" aria-invalid={e.consent ? true : undefined}>
+        <Checkbox
+          name="consent"
+          aria-invalid={e.consent ? true : undefined}
+          aria-describedby={e.consent ? "consent-error" : undefined}
+          onChange={(ev) => ev.currentTarget.checked && onConsent()}
+        >
           I’ve read the{" "}
           <Link href="/terms" target="_blank">
             Terms
@@ -390,10 +411,14 @@ function RefundStep({ errors: e }: { errors: Errors }) {
           </Link>
           .
         </Checkbox>
-        {e.consent && <span className="type-small text-red">{e.consent}</span>}
+        {e.consent && (
+          <span id="consent-error" role="alert" data-error="consent" className="type-small text-red">
+            {e.consent}
+          </span>
+        )}
       </div>
       {e.form && (
-        <p role="alert" className="m-0 type-small text-red [&_a]:text-link [&_a]:underline">
+        <p role="alert" data-error="form" className="m-0 type-small text-red [&_a]:text-link [&_a]:underline">
           {e.form}
         </p>
       )}

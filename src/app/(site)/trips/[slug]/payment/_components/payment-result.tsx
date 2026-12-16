@@ -31,9 +31,10 @@ import {
   firstNames,
   rebookHref,
   refundPreview,
+  type TripPack,
+  tripPack,
 } from "@/features/bookings/lib";
 import type { UserBooking } from "@/features/bookings/types";
-import { shortName } from "@/features/tours/mappers";
 import { useToday } from "@/lib/use-today";
 
 /** After this long still unpaid, the confirming screen says it's taking a while. */
@@ -130,26 +131,43 @@ function Confirming({ booking: b, user }: { booking?: UserBooking; user?: User }
 const DAY = 86_400_000;
 const shift = (iso: string, days: number) => formatShortDate(new Date(Date.parse(iso.slice(0, 10)) + days * DAY).toISOString());
 
+/** The trip pack step, or the day-before email when it's too late for a pack (see tripPack). */
+function preTripSteps(b: UserBooking, pack: TripPack, today: string | undefined) {
+  if (pack) {
+    return [
+      {
+        when: "day" in pack ? formatShortDate(pack.day) : "Shortly",
+        title: "Trip pack lands",
+        body: "Where to meet, who to call and a packing list that remembers the woollens.",
+      },
+    ];
+  }
+  if (!today || daysUntil(b.startDate, today) < 1) return [];
+  return [{ when: shift(b.startDate, -1), title: "Departure email", body: "Where to meet and who to call, the day before you leave." }];
+}
+
+function packNote(pack: TripPack) {
+  if (!pack) return ".";
+  return "day" in pack ? `, and your trip pack arrives on ${formatShortDate(pack.day)}.` : ", and your trip pack follows shortly.";
+}
+
 function Success({ booking: b, user }: { booking: UserBooking; user: User }) {
   const today = useToday();
-  const name = shortName(b.tripName);
+  const name = b.tripName;
   const refund = today ? refundPreview(b, today) : null;
   const far = today ? daysUntil(b.startDate, today) > 30 : true;
+  const pack = tripPack(b);
   const steps = [
     {
       when: "Right now",
       title: "Check your inbox",
-      body: `A confirmation from trips@ and a receipt with your invoice from billing@${user.email ? `, both to ${user.email}` : ""}.`,
+      body: `A confirmation from trips@ and a receipt from billing@${user.email ? `, both to ${user.email}` : ""}.`,
     },
     ...(far
       ? [{ when: `Before ${shift(b.startDate, -28)}`, title: "Book your train or flight", body: "Prices only go up from here." }]
       : []),
-    {
-      when: shift(b.startDate, -7),
-      title: "Trip pack lands",
-      body: "Pickup point, your coordinator’s number and a packing list that remembers the woollens.",
-    },
-    { when: formatShortDate(b.startDate), title: "Just show up", body: "Your coordinator meets you at the station." },
+    ...preTripSteps(b, pack, today),
+    { when: formatShortDate(b.startDate), title: "Just show up", body: "Head to the meeting point from your trip emails." },
   ];
 
   return (
@@ -172,8 +190,9 @@ function Success({ booking: b, user }: { booking: UserBooking; user: User }) {
               Pack your bags. You’re going to {name}.
             </h1>
             <p className="m-0 max-w-[60ch] type-body text-muted">
-              Booking {b.code} is confirmed. Your receipt and invoice are on their way
-              {user.email ? ` to ${user.email}` : ""}, and your trip pack arrives 7 days before you leave.
+              Booking {b.code} is confirmed. Your receipt is on its way
+              {user.email ? ` to ${user.email}` : ""}
+              {packNote(pack)}
             </p>
           </div>
           <dl className="m-0 grid gap-4 sm:grid-cols-3">
@@ -276,11 +295,11 @@ function Expired({ booking: b }: { booking: UserBooking }) {
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7">
       <div className="flex flex-col gap-3">
-        <Kicker>00:00 · Booking expired · nothing charged</Kicker>
+        <Kicker>00:00 · Booking expired · not paid</Kicker>
         <h1 className="m-0 type-h1">This booking has expired.</h1>
         <p className="m-0 max-w-[54ch] type-body-l text-muted">
-          Your 10 minutes ran out before the payment went through, so we released the seats. Good news: they’re still up
-          for grabs. Start a new booking and it’s ready to pay.
+          Your 10 minutes ran out before the payment went through, so we released the seats. Good news: they may still be
+          free. Start a new booking and it’s ready to pay.
         </p>
       </div>
       <BookingStrip booking={b} />

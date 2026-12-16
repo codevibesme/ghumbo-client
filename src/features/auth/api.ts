@@ -1,4 +1,4 @@
-import { API_URL, api } from "@/lib/api";
+import { API_URL, api, deviceId } from "@/lib/api";
 import type { AuthChallenge, User } from "./types";
 
 /*
@@ -28,3 +28,13 @@ export function getMe() {
 
 /** Full-page navigation: the backend redirects to Google, then back to /auth/callback. */
 export const GOOGLE_SIGN_IN_URL = `${API_URL}/auth/google`;
+
+/**
+ * The Google link with this browser's device id: a redirect can't send the
+ * x-device-id header, so it rides the query and the backend keeps it for the callback.
+ * Call it on click (it reads localStorage).
+ */
+export function googleSignInUrl() {
+  const device = deviceId();
+  return device ? `${GOOGLE_SIGN_IN_URL}?device=${encodeURIComponent(device)}` : GOOGLE_SIGN_IN_URL;
+}

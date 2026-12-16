@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/layout/logo";
 import { Kicker } from "@/components/ui/section-header";
 import { TearLine } from "@/components/ui/tear-line";
@@ -9,17 +10,20 @@ import { formatMonthYear, formatPhone, machineLines } from "@/features/account/l
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { fullName, initials, photoUrl } from "@/features/auth/session";
 import type { User } from "@/features/auth/types";
+import { NotificationPreferences } from "@/features/notifications/components/notification-preferences";
 import { SavedTravelers } from "@/features/travelers/components/saved-travelers";
 
 const SECTIONS = [
   { id: "details", label: "Details" },
   { id: "travellers", label: "Saved travellers" },
+  { id: "notifications", label: "Notifications" },
   { id: "sign-out", label: "Sign out" },
 ];
 
 /** T14. Signed-in only: sends signed-out visitors to /sign-in and back. */
 export function ProfileDetails() {
   const user = useSignedInUser("/profile");
+  const active = useActiveSection(Boolean(user));
 
   return (
     <>
@@ -36,11 +40,11 @@ export function ProfileDetails() {
             aria-label="Account sections"
             className="sticky top-6 hidden flex-col border-l-[1.5px] border-line min-[60rem]:flex"
           >
-            {SECTIONS.map((s, i) => (
+            {SECTIONS.map((s) => (
               <a
                 key={s.id}
                 href={`#${s.id}`}
-                aria-current={i === 0 ? "true" : undefined}
+                aria-current={s.id === active ? "true" : undefined}
                 className="flex min-h-11 items-center px-4 font-mono text-[13px] font-semibold uppercase leading-none tracking-[0.06em] text-muted no-underline hover:text-ink aria-[current]:bg-card aria-[current]:text-ink aria-[current]:shadow-[inset_3px_0_0_var(--g-passport)]"
               >
                 {s.label}
@@ -51,6 +55,7 @@ export function ProfileDetails() {
           <div className="flex min-w-0 flex-col gap-6">
             <TravellerCard user={user} />
             <SavedTravelers user={user} />
+            <NotificationPreferences />
             <section
               id="sign-out"
               aria-labelledby="sign-out-h"
@@ -71,6 +76,37 @@ export function ProfileDetails() {
       )}
     </>
   );
+}
+
+/**
+ * The section the reader is on, for the side nav: the last one whose top has passed the
+ * upper third of the screen, or the last section once the page can't scroll further.
+ */
+function useActiveSection(ready: boolean) {
+  const [active, setActive] = useState(SECTIONS[0].id);
+  useEffect(() => {
+    if (!ready) return;
+    const update = () => {
+      const line = window.innerHeight / 3;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current = SECTIONS[0].id;
+      for (const s of SECTIONS) {
+        const el = document.getElementById(s.id);
+        if (el && (atBottom || el.getBoundingClientRect().top <= line)) current = s.id;
+      }
+      setActive(current);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    window.addEventListener("hashchange", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("hashchange", update);
+    };
+  }, [ready]);
+  return active;
 }
 
 /** Read-only for now: editing a profile is turned off. */

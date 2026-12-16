@@ -9,6 +9,7 @@ import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type NavKey, mainNav } from "@/config/site";
 import { fullName, initials, photoUrl, useSession } from "@/features/auth/session";
+import { NotificationBell, NotificationBellLink } from "@/features/notifications/components/notification-bell";
 import { cn } from "@/lib/cn";
 import { Logo } from "./logo";
 
@@ -66,6 +67,9 @@ function HeaderBar({ current, user: userOverride, minimal }: SiteHeaderProps) {
       ? { name: fullName(session.user), initials: initials(session.user), photo: photoUrl(session.user) }
       : undefined);
 
+  // Only for a real session, not the design system's forced `user`.
+  const showBell = session.status === "signed-in" && !userOverride;
+
   return (
     <header className="page-container">
       <div className="flex h-16 items-center gap-2 border-b-2 border-dashed border-tear md:h-20 md:gap-10">
@@ -91,6 +95,7 @@ function HeaderBar({ current, user: userOverride, minimal }: SiteHeaderProps) {
             <div className="hidden items-center gap-5 md:ml-auto md:flex">
               {user ? (
                 <>
+                  {showBell && <NotificationBell />}
                   <Link
                     href="/my-trips"
                     aria-current={current === "my-trips" ? "page" : undefined}
@@ -108,7 +113,8 @@ function HeaderBar({ current, user: userOverride, minimal }: SiteHeaderProps) {
             </div>
 
             {user && (
-              <span className="md:hidden">
+              <span className="flex items-center gap-2 md:hidden">
+                {showBell && <NotificationBellLink />}
                 <Avatar user={user} />
               </span>
             )}

@@ -18,8 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     Promise.all(
       countries.map(async (c) => {
         const slug = countrySlug(c);
-        const [live, soon] = await Promise.all([getDestinations(slug), getDestinations(slug, "coming_soon")]);
-        return { country: c, destinations: [...live, ...soon] };
+        return { country: c, destinations: await getDestinations(slug) };
       }),
     ),
     Promise.all(trips.map((t) => getTrip(t.slug))),

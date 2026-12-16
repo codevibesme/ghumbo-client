@@ -4,15 +4,14 @@ import type { ReactNode } from "react";
 import { buttonClasses } from "@/components/ui/variants";
 import { supportEmail, supportPhone } from "@/config/site";
 import { formatShortDate } from "@/features/account/lib";
-import { shortName } from "@/features/tours/mappers";
 import { firstNames, travellersWord } from "../lib";
 import type { UserBooking } from "../types";
 
-/** "Darjeeling · Fri 19 Mar · 3 travellers". */
+/** "Darjeeling: Queen of the Hills · Fri 19 Mar · 3 travellers". */
 export function TripLine({ booking: b, className }: { booking: UserBooking; className?: string }) {
   return (
     <span className={className}>
-      {shortName(b.tripName)} · {formatShortDate(b.startDate)} · {travellersWord(b.travelerCount)}
+      {b.tripName} · {formatShortDate(b.startDate)} · {travellersWord(b.travelerCount)}
     </span>
   );
 }

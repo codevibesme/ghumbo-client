@@ -171,7 +171,7 @@ function Expired({ booking: b }: { booking: UserBooking }) {
         </div>
         <div className="flex flex-wrap items-center gap-x-10 gap-y-6 p-5 md:p-7">
           <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-3">
-            <Badge tone="muted">{late ? "Expired · refund on its way" : "Expired · nothing charged"}</Badge>
+            <Badge tone="muted">{late ? "Expired · refund on its way" : "Expired · not paid"}</Badge>
             <h1 id="trip-h" className="m-0 type-h1">
               {b.tripName}
             </h1>
@@ -197,7 +197,7 @@ function Expired({ booking: b }: { booking: UserBooking }) {
           </Fact>
           <Fact label={b.travelerCount === 1 ? "Traveller" : "Travellers"}>{firstNames(b)}</Fact>
           <Fact label="Amount" mono>
-            {amountLabel(b)} · {late ? "REFUNDING" : "NOT CHARGED"}
+            {amountLabel(b)} · {late ? "REFUNDING" : "NOT PAID"}
           </Fact>
           <Fact label="Destination">{b.destinationName}</Fact>
         </dl>

@@ -28,13 +28,13 @@ export const instant = false;
 /** "FRI 13 NOV" → "Fri 13 Nov" (departure-selection has the same, but it's a client module). */
 const sentenceDate = (d: string) => d.replace(/\b([A-Z])([A-Z]+)\b/g, (_, a: string, b: string) => a + b.toLowerCase());
 
-/** "Only 3 left. Move fast." / "11 seats left". */
+/** "Only 3 left. Move fast." / "Seats open" (no count above FEW_SEATS). */
 function seatsLine(left: number) {
   const state = seatState(left);
   if (state === "soldOut") return "Sold out";
   if (state === "last") return "Last seat. Move fast.";
   if (state === "few") return `Only ${left} left. Move fast.`;
-  return `${left} seats left`;
+  return "Seats open";
 }
 
 // B08 Checkout. ?departure=<id> is the date picked on the trip page; ?travellers=a,b ticks saved travellers
@@ -71,7 +71,7 @@ async function Checkout({ data, searchParams }: { data: TripPageData } & Pick<Pa
     return (
       <div className="flex flex-col items-start gap-3 rounded-ticket border-2 border-dashed border-tear px-6 py-8">
         <h1 className="m-0 type-h2">No dates open right now</h1>
-        <p className="m-0 type-body text-muted">New departures for {shortName(trip.name)} are on the way.</p>
+        <p className="m-0 type-body text-muted">New departures for {trip.name} are on the way.</p>
         <Link href={`/trips/${trip.slug}`}>Back to the trip →</Link>
       </div>
     );
@@ -85,7 +85,7 @@ async function Checkout({ data, searchParams }: { data: TripPageData } & Pick<Pa
         <Kicker>
           {sentenceDate(departure.start)} · {seatsLine(departure.seatsLeft)}
         </Kicker>
-        <h1 className="m-0 type-h1">Who’s coming to {shortName(trip.name)}?</h1>
+        <h1 className="m-0 type-h1">Who’s coming to {trip.name}?</h1>
         <p className="m-0 max-w-[58ch] text-[18px] leading-normal text-muted">
           Tick everyone on this trip. Names must match their ID, because the homestay and permit checks will ask.
         </p>

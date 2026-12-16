@@ -9,7 +9,6 @@ import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { buttonClasses } from "@/components/ui/variants";
 import { REFUND_WORKING_DAYS } from "@/config/legal";
-import { shortName } from "@/features/tours/mappers";
 import { ApiError } from "@/lib/api";
 import { cancelBooking, getCancelQuote } from "../api";
 import { CANCEL_REASONS, daysUntil, money, paymentMethodLabel } from "../lib";
@@ -176,7 +175,7 @@ function CancelForm({
     <div className="flex flex-col gap-[18px] p-6">
       <div className="flex flex-col gap-2">
         <Dialog.Title className="m-0 text-[30px] font-extrabold leading-[1.05] tracking-[-0.01em] [font-stretch:120%]">
-          Cancel {shortName(b.tripName)}?
+          Cancel {b.tripName}?
         </Dialog.Title>
         <p className="m-0 type-body text-muted">
           {back > 0

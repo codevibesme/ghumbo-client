@@ -8,7 +8,17 @@ import { legalLinks } from "@/config/legal";
 import { supportEmail, supportPhone } from "@/config/site";
 import { formatShortDate, formatStamp } from "@/features/account/lib";
 import { CancelDialog } from "@/features/bookings/components/cancel-dialog";
-import { amountLabel, departsIn, money, paymentMethodLabel, perPerson, refundPreview, travellersWord } from "@/features/bookings/lib";
+import {
+  amountLabel,
+  departsIn,
+  money,
+  paymentMethodLabel,
+  perPerson,
+  refundPreview,
+  travellersWord,
+  type TripPack,
+  tripPack,
+} from "@/features/bookings/lib";
 import type { UserBooking } from "@/features/bookings/types";
 import { GENDER_LABEL, ageOn, travelerName } from "@/features/travelers/lib";
 import { cn } from "@/lib/cn";
@@ -23,9 +33,22 @@ const cardTitle = "m-0 text-[22px] font-extrabold leading-[1.15] [font-stretch:1
 /**
  * T13 · a paid booking: the boarding pass (dates, coordinator), travellers and
  * payment side by side, the countdown, and what cancelling today gives back.
- * Pickup point, stay, payment method and the invoice aren't in the booking
- * response yet, so those parts of the canvas are left out.
+ * Stay isn't in the booking response yet, so that part of the canvas is left out.
+ * The trip pack row follows when the backend actually sends it (tripPack).
  */
+/** The countdown stop for the trip pack, or the day-before email when it's too late for a pack. */
+function packStop(pack: TripPack, eve: string, today: string) {
+  if (!pack) return { when: formatShortDate(eve).toUpperCase(), what: "Departure email", done: eve.slice(0, 10) <= today };
+  if (!("day" in pack)) return { when: "SHORTLY", what: "Trip pack lands", done: false };
+  return { when: formatShortDate(pack.day).toUpperCase(), what: "Trip pack lands", done: pack.day.slice(0, 10) <= today };
+}
+
+function coordinatorNote(pack: TripPack, eve: string) {
+  if (!pack) return `Name & number in your departure email (${formatShortDate(eve)})`;
+  if (!("day" in pack)) return "Name & number in your trip pack, coming shortly";
+  return `Name & number in your trip pack (${formatShortDate(pack.day)})`;
+}
+
 export function ConfirmedBooking({
   booking: b,
   today,
@@ -38,13 +61,14 @@ export function ConfirmedBooking({
 }) {
   const refund = refundPreview(b, today);
   const ended = b.endDate.slice(0, 10) < today;
-  const packDay = shift(b.startDate, -7);
+  const pack = tripPack(b);
+  const eve = shift(b.startDate, -1);
   const countdown = [
     { when: formatStamp(b.createdAt).split(" · ")[0], what: "Booked & paid", done: true },
     ...(refund.lastDay && refund.backPercent > 0
       ? [{ when: refund.lastDay.toUpperCase(), what: `Last day for ${refund.backPercent}% back`, done: false }]
       : []),
-    { when: formatShortDate(packDay).toUpperCase(), what: "Trip pack lands", done: packDay.slice(0, 10) <= today },
+    packStop(pack, eve, today),
     { when: formatShortDate(b.startDate).toUpperCase(), what: "Just show up", done: b.startDate.slice(0, 10) <= today },
   ];
 
@@ -81,7 +105,7 @@ export function ConfirmedBooking({
             </Fact>
             <Fact label="Coordinator">
               <span className="text-[15px] font-semibold leading-[1.35]">
-                Name &amp; number in your trip pack ({formatShortDate(packDay)})
+                {coordinatorNote(pack, eve)}
               </span>
             </Fact>
           </dl>
