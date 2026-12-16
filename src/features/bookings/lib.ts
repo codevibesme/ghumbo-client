@@ -209,3 +209,24 @@ export function paymentMethodLabel(method: string | null | undefined) {
   if (!method) return null;
   return METHOD_LABEL[method.toLowerCase()] ?? method;
 }
+
+/* ------------------------------------------------------------------ */
+/* Trip pack (mirrors the backend's pre-trip cron)                     */
+/* ------------------------------------------------------------------ */
+
+const IST_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
+const istDay = (iso: string) => IST_DAY.format(new Date(iso));
+
+/**
+ * When the trip pack email goes out. The backend sends it once, 7 to 2 days before the start (IST):
+ * booked further out → `{ day }` 7 days before; booked 2–7 days out → `{ soon: true }`, it follows within the day;
+ * booked later than that → null, only the day-before email goes.
+ */
+export type TripPack = { day: string } | { soon: true } | null;
+
+export function tripPack(b: Pick<UserBooking, "startDate" | "createdAt">): TripPack {
+  const days = daysUntil(b.startDate, istDay(b.createdAt));
+  if (days > 7) return { day: new Date(Date.parse(b.startDate.slice(0, 10)) - 7 * DAY).toISOString() };
+  if (days >= 2) return { soon: true };
+  return null;
+}
