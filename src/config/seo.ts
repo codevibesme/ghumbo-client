@@ -14,6 +14,14 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const abs = (path: string) => `${SITE_URL}${path}`;
 
+/**
+ * Where every trip starts today. Site-wide copy and the TravelAgency node lead with it
+ * for search ("weekend trips from Kolkata"); change it here when trips start elsewhere too.
+ * Page-level copy reads the trips' own source hubs instead (originCity).
+ */
+export const HOME_CITY = "Kolkata";
+export const HOME_REGION = "West Bengal";
+
 /** Logo for search engines (Google wants a raster image, at least 112 px). */
 const LOGO_URL = "https://cdn.ghumbo.com/email/ghumbo-logo-ink-email.png";
 
@@ -50,11 +58,20 @@ export function siteLd() {
         logo: LOGO_URL,
         image: LOGO_URL,
         description:
-          "Fully planned, fixed-date trips across India for students and young professionals. Pick a date, pay online, just show up.",
+          `Fully planned, fixed-date weekend trips and tour packages from ${HOME_CITY}, for students and young professionals. Pick a date, pay online, just show up.`,
         email: supportEmail,
         ...(supportPhone && { telephone: supportPhone.e164 }),
-        address: { "@type": "PostalAddress", streetAddress: business.address, addressCountry: "IN" },
-        areaServed: { "@type": "Country", name: "India" },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: business.address,
+          addressLocality: HOME_CITY,
+          addressRegion: HOME_REGION,
+          addressCountry: "IN",
+        },
+        areaServed: [
+          { "@type": "City", name: HOME_CITY },
+          { "@type": "State", name: HOME_REGION },
+        ],
         currenciesAccepted: "INR",
         ...(SAME_AS.length > 0 && { sameAs: SAME_AS }),
       },

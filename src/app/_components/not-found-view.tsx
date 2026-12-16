@@ -62,7 +62,7 @@ export async function NotFoundView() {
                 type="search"
                 name="q"
                 required
-                placeholder="Darjeeling, beaches, December"
+                placeholder="Puri, beaches, January"
                 className={controlClasses}
               />
             </label>

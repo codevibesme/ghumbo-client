@@ -27,23 +27,29 @@ export const supportPhone = (() => {
   return { e164, display: m ? `+91 ${m[1]} ${m[2]}` : e164, href: `tel:${e164}` };
 })();
 
-const darjeeling = { label: "Darjeeling", href: "/trips/darjeeling-queen-of-the-hills-budget" };
-const westBengal = { label: "West Bengal", href: "/destinations/west-bengal" };
-const andaman = { label: "Andaman Islands", href: "/destinations/andaman-islands" };
-const allTrips = { label: "All trips", href: "/trips" };
-const howItWorks = { label: "How it works", href: "/how-it-works" };
-const faq = { label: "FAQ", href: "/how-it-works#faq" };
-const email = { label: supportEmail, href: `mailto:${supportEmail}` };
+export type FooterLink = { label: string; href: string };
+
+const allTrips: FooterLink = { label: "All trips", href: "/trips" };
+const howItWorks: FooterLink = { label: "How it works", href: "/how-it-works" };
+const faq: FooterLink = { label: "FAQ", href: "/how-it-works#faq" };
+const email: FooterLink = { label: supportEmail, href: `mailto:${supportEmail}` };
 
 /**
- * Footer link columns (desktop). The design also lists About / Contact /
+ * Footer link columns (desktop). The Trips column starts with the live
+ * destinations, read from the catalogue by <SiteFooter>, so hiding or opening a
+ * place never leaves a dead link. The design also lists About / Contact /
  * Terms / Privacy (pages not planned).
  */
-export const footerColumns = [
-  { title: "Trips", links: [westBengal, andaman, darjeeling, allTrips] },
-  { title: "Company", links: [howItWorks] },
-  { title: "Help", links: [faq, email] },
-];
+export function footerColumns(places: FooterLink[]) {
+  return [
+    { title: "Trips", links: [...places, allTrips] },
+    { title: "Company", links: [howItWorks] },
+    { title: "Help", links: [faq, email] },
+  ];
+}
 
-/** Compact footer order on phones (two columns, read across). */
-export const footerCompactLinks = [allTrips, howItWorks, westBengal, faq, darjeeling, email];
+/** Compact footer order on phones (two columns, read across): the two busiest places sit beside FAQ and email. */
+export function footerCompactLinks(places: FooterLink[]) {
+  const [first, second] = places;
+  return [allTrips, howItWorks, first, faq, second, email].filter((l): l is FooterLink => Boolean(l));
+}

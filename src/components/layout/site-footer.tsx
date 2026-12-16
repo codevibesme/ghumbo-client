@@ -1,6 +1,10 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { legalLinks } from "@/config/legal";
-import { footerColumns, footerCompactLinks, footerTagline } from "@/config/site";
+import { type FooterLink, footerColumns, footerCompactLinks, footerTagline } from "@/config/site";
+import { getCountries, getDestinations } from "@/features/destinations/api";
+import { countrySlug, destinationHref } from "@/features/destinations/lib";
+import { getAllTrips } from "@/features/tours/api";
 import { Logo } from "./logo";
 
 /*
@@ -13,7 +17,33 @@ import { Logo } from "./logo";
 
 const footLink = "text-[15px] leading-[1.2] text-on-board no-underline hover:text-flap";
 
-export function SiteFooter() {
+/**
+ * Live destinations with trips, busiest first (up to four), for the Trips column.
+ * Cached like the catalogue pages. If the API is down the column falls back to
+ * "All trips" alone rather than failing the page.
+ */
+async function footerPlaces(): Promise<FooterLink[]> {
+  "use cache";
+  cacheLife("minutes");
+  try {
+    const [countries, trips] = await Promise.all([getCountries(), getAllTrips()]);
+    const live = countries.filter((c) => c.status === "live");
+    const places = (await Promise.all(live.map((c) => getDestinations(countrySlug(c))))).flat();
+    const count = (slug: string) => trips.filter((t) => t.destination?.slug === slug).length;
+    return places
+      .filter((d) => count(d.slug) > 0)
+      .toSorted((a, b) => count(b.slug) - count(a.slug))
+      .slice(0, 4)
+      .map((d) => ({ label: d.name, href: destinationHref(d) }));
+  } catch {
+    return [];
+  }
+}
+
+export async function SiteFooter() {
+  const places = await footerPlaces();
+  const columns = footerColumns(places);
+  const compact = footerCompactLinks(places);
   return (
     <footer className="on-board bg-board text-on-board">
       {/* Desktop */}
@@ -31,7 +61,7 @@ export function SiteFooter() {
               ))}
             </p>
           </div>
-          {footerColumns.map((col) => (
+          {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <h2 className="m-0 mb-3 font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.08em] text-flap">
                 {col.title}
@@ -56,7 +86,7 @@ export function SiteFooter() {
         </Link>
         <p className="m-0 text-[14px] leading-normal">{footerTagline}</p>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-4">
-          {footerCompactLinks.map((l) => (
+          {compact.map((l) => (
             <Link key={l.label} href={l.href} className={`flex min-h-11 items-center ${footLink}`}>
               {l.label}
             </Link>

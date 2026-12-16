@@ -46,7 +46,7 @@ export default async function Home() {
   // Destination cards: live places only, with their trips grouped from the one catalog request.
   const liveCountries = countries.filter((c) => c.status === "live");
   const destinations = await Promise.all(liveCountries.map((c) => getDestinations(countrySlug(c)))).then((d) => d.flat());
-  // Busiest place first, as on the design (West Bengal, then Andaman).
+  // Busiest place first (West Bengal today).
   const places = destinations
     .map((d) => ({ destination: d, trips: trips.filter((t) => t.destination?.slug === d.slug) }))
     .toSorted((a, b) => b.trips.length - a.trips.length);

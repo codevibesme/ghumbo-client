@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { cacheLife } from "next/cache";
 import { LEGAL_UPDATED, legalLinks } from "@/config/legal";
 import { abs } from "@/config/seo";
 import { getCountries, getDestinations } from "@/features/destinations/api";
@@ -12,6 +13,9 @@ import { getAllTrips, getTrip } from "@/features/tours/api";
  * don't move it yet (backend §8.2).
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Cached like the pages it lists, so a trip going live or hidden shows up within minutes, not at the next deploy.
+  "use cache";
+  cacheLife("minutes");
   const [countries, trips] = await Promise.all([getCountries(), getAllTrips()]);
 
   const [places, tripPages] = await Promise.all([

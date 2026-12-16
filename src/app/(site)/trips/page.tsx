@@ -1,7 +1,9 @@
 import { Funnel, SearchX, X } from "lucide-react";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -9,18 +11,36 @@ import { Stamp } from "@/components/ui/stamp";
 import { TearLine } from "@/components/ui/tear-line";
 import { TextLink } from "@/components/ui/text-link";
 import { buttonClasses, textLinkClasses } from "@/components/ui/variants";
+import { abs, HOME_CITY } from "@/config/seo";
 import { getAllTrips, searchTrips } from "@/features/tours/api";
 import { SortSelect } from "@/features/tours/components/sort-select";
 import { TourCard } from "@/features/tours/components/tour-cards";
-import { isListable, monthLabel, toTourSummaries, vibeOptions } from "@/features/tours/mappers";
+import { isListable, monthLabel, toTourSummaries, tripHref, vibeOptions } from "@/features/tours/mappers";
 import type { TripListItem } from "@/features/tours/types";
 import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
-  title: "All trips",
-  description: "Every fully planned Ghumbo trip on fixed dates, with live seats. Prices per person, twin sharing, taxes included.",
+  title: `All trips from ${HOME_CITY}`,
+  description: `Every fully planned Ghumbo trip from ${HOME_CITY}, on fixed dates: weekends, long weekends and holiday breaks. Prices per person, twin sharing, taxes included.`,
   alternates: { canonical: "/trips" },
 };
+
+/** ItemList of every live trip, for crawlers (docs/seo-geo-guidelines.md §5). Cached, so it prerenders. */
+async function TripsListLd() {
+  "use cache";
+  cacheLife("minutes");
+  const trips = (await getAllTrips()).filter(isListable);
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: `Fully planned trips from ${HOME_CITY}`,
+        itemListElement: trips.map((t, i) => ({ "@type": "ListItem", position: i + 1, url: abs(tripHref(t.slug)), name: t.name })),
+      }}
+    />
+  );
+}
 
 /*
  * T02 All trips (+ T15 no results). Free text (?q=) and the vibe (?vibe=, a
@@ -57,6 +77,7 @@ const plural = (n: number) => `${n} ${n === 1 ? "trip" : "trips"}`;
 export default function TripsPage({ searchParams }: PageProps<"/trips">) {
   return (
     <main className="page-container flex flex-1 flex-col gap-6 pt-8 pb-16 md:gap-8">
+      <TripsListLd />
       <Suspense fallback={<TripsBoard trips={null} catalog={[]} filters={{}} />}>
         <FilteredTrips searchParams={searchParams} />
       </Suspense>
