@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { HOME_CITY } from "@/config/seo";
 import { getAllTrips } from "@/features/tours/api";
 import { isListable } from "@/features/tours/mappers";
 import { formatINR, formatTicketDate } from "@/lib/format";
@@ -10,7 +11,7 @@ import { ogFonts } from "@/lib/og-fonts";
  * ExtraBold, and the featured trip's photo on a ticket. Trip and destination
  * pages share their own cover photo instead.
  */
-export const alt = "Ghumbo: Travel more. Plan less. Fully planned trips across India.";
+export const alt = `Ghumbo: Travel more. Plan less. Fully planned trips from ${HOME_CITY}.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -73,7 +74,7 @@ export default async function OpengraphImage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ display: "flex", borderTop: `3px dashed ${C.tear}` }} />
           <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Archivo", fontWeight: 500, fontSize: 22, color: C.muted }}>
-            <span>Fully planned trips across India · pay online, just show up</span>
+            <span>Fully planned trips from {HOME_CITY} · pay online, just show up</span>
             <span>ghumbo.com</span>
           </div>
         </div>

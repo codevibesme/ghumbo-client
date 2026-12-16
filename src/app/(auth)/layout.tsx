@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
-import { authPhoto, sandakphuTrip } from "@/features/auth/auth-photo";
+import { authCaption, authPhoto } from "@/features/auth/auth-photo";
 import { AuthArt } from "@/features/auth/components/auth-art";
 
 /*
@@ -11,7 +11,7 @@ import { AuthArt } from "@/features/auth/components/auth-art";
  * (the code step has none, as on the canvas). No footer.
  */
 export default async function AuthLayout({ children }: LayoutProps<"/">) {
-  const [sandakphu, photo] = await Promise.all([sandakphuTrip(), authPhoto()]);
+  const [caption, photo] = await Promise.all([authCaption(), authPhoto()]);
 
   return (
     <div className="grid flex-1 min-[960px]:grid-cols-2">
@@ -34,7 +34,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/">) {
           </main>
         </div>
       </div>
-      <AuthArt photo={photo} place="Sandakphu · Singalila Ridge" region={sandakphu?.destination?.name ?? "West Bengal"} />
+      <AuthArt photo={photo} place={caption.place} region={caption.region} />
     </div>
   );
 }
