@@ -60,7 +60,7 @@ const sections: LegalSection[] = [
           </li>
           <li className="pl-1">
             <strong>You pay in full on Razorpay’s secure checkout</strong> by UPI, card or netbanking. Your booking is
-            confirmed once the payment clears, and we email your confirmation and invoice.
+            confirmed once the payment clears, and we email your confirmation and receipt.
           </li>
         </ol>
         <p>
@@ -85,7 +85,7 @@ const sections: LegalSection[] = [
           You pay {business.name} only, through Razorpay’s checkout on ghumbo.com. We never ask you to pay a personal
           account, and never ask for an OTP, card details or a UPI PIN over the phone or chat.
         </li>
-        <li>We email a receipt and invoice from billing@mail.ghumbo.com for every payment.</li>
+        <li>We email a receipt from billing@mail.ghumbo.com for every payment.</li>
       </ul>
     ),
   },

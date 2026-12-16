@@ -51,17 +51,17 @@ const STEPS: { kicker: string; title: string; body: string; points: string[]; no
     kicker: "Pay for your seat",
     title: "Tick your travellers, pay once",
     body: "Sign in, tick who’s coming and pay by UPI, card or netbanking. We hold your seats for 10 minutes while you pay.",
-    points: ["UPI, cards and netbanking via Razorpay", "Seats confirmed the moment you pay", "Invoice in your inbox right after"],
+    points: ["UPI, cards and netbanking via Razorpay", "Seats confirmed the moment you pay", "Receipt in your inbox right after"],
     note: "90% BACK IF YOU CANCEL 30+ DAYS OUT",
   },
   {
     kicker: "Show up",
     title: "We handle the rest",
-    body: "Your trip pack lands 7 days before you leave: pickup point, your coordinator’s number and a packing list. On day one, your coordinator meets you at the station.",
+    body: "Your trip pack lands up to 7 days before you leave: where to meet, who to call and a packing list. On day one, your coordinator meets you at the hub.",
     points: [
       "Room-mates matched by gender, or pay for a solo room",
       supportPhone ? `Questions? Call ${supportPhone.display} any time` : `Questions? Write to ${supportEmail} any time`,
-      "Your trip pack lands 7 days before you leave",
+      "Your trip pack lands up to 7 days before you leave",
       "Meet your coordinator at the hub on day one",
     ],
   },
@@ -97,7 +97,7 @@ const IN_EVERY_TRIP = [
 const NEVER_INCLUDED = ["Train or flight to the hub", "Meals not listed", "Optional add-ons", "Tips and travel insurance"];
 
 const MONEY = [
-  { step: "Step 1 · book", amount: "Full price", mono: true, body: "Pay the full trip price online. Seats confirmed instantly, invoice by email." },
+  { step: "Step 1 · book", amount: "Full price", mono: true, body: "Pay the full trip price online. Seats confirmed instantly, receipt by email." },
   {
     step: "Step 2 · if plans change",
     amount: "90% back",
@@ -115,11 +115,11 @@ const MONEY = [
 const FAQS: { q: string; a: string; link?: { label: string; href: string } }[] = [
   {
     q: "How do I pay, and how do I know it’s really you?",
-    a: `You pay on Razorpay’s secure checkout when you book, and the payee is ${business.name}. Your receipt and invoice come from billing@mail.ghumbo.com. We never ask for an OTP, card details or a transfer to a personal account over the phone. If anyone does, hang up and ${supportPhone ? `call ${supportPhone.display}` : `write to ${supportEmail}`}.`,
+    a: `You pay on Razorpay’s secure checkout when you book, and the payee is ${business.name}. Your receipt comes from billing@mail.ghumbo.com. We never ask for an OTP, card details or a transfer to a personal account over the phone. If anyone does, hang up and ${supportPhone ? `call ${supportPhone.display}` : `write to ${supportEmail}`}.`,
   },
   {
     q: "Do I need an account to book?",
-    a: "Yes, a quick one. Sign in with Google, your phone or email. No passwords. It keeps your travellers, bookings and invoices in one place.",
+    a: "Yes, a quick one. Sign in with Google, your phone or email. No passwords. It keeps your travellers, bookings and receipts in one place.",
   },
   {
     q: "Is the train or flight to the start point included?",
