@@ -40,7 +40,7 @@ const STEPS: { kicker: string; title: string; body: string; points: string[]; no
   {
     kicker: "Pick a departure",
     title: "Choose a trip and a fixed date",
-    body: "Every trip leaves on set dates with a set plan. Each departure shows the price and how many seats are left.",
+    body: "Every trip leaves on set dates with a set plan. Each departure shows the price, and warns you when seats run low.",
     points: [
       "Prices are per person, twin sharing, taxes included",
       "Couples share a room (ask for a double bed) and pay per person",

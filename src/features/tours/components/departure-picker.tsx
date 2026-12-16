@@ -18,13 +18,14 @@ import { FEW_SEATS, formatINR, formatTicketDate, pad2, seatCaption } from "@/lib
 import { GroupPass } from "./group-pass";
 
 /*
- * Each square is one seat. Open = signal green, few left (≤ 6) = seat amber,
+ * Each square is one seat, shown only when few are left (≤ 6): open = seat amber,
  * taken = tear-line grey. The caption repeats the count as text, so the
  * squares themselves are aria-hidden.
  */
 
 export function SeatSquares({ left, total, className }: { left: number; total: number; className?: string }) {
-  const few = left <= FEW_SEATS;
+  // Squares would give the count away, so they only appear once few seats remain.
+  if (left > FEW_SEATS) return null;
   const taken = total - left;
   return (
     <span aria-hidden className={cn("flex flex-wrap gap-[3px]", className)}>
@@ -33,7 +34,7 @@ export function SeatSquares({ left, total, className }: { left: number; total: n
           key={i}
           className={cn(
             "h-3.5 w-2.5 rounded-[3px_3px_1px_1px]",
-            i < taken ? "bg-tear" : few ? "bg-seat-amber" : "bg-signal",
+            i < taken ? "bg-tear" : "bg-seat-amber",
           )}
         />
       ))}
@@ -233,7 +234,7 @@ export function SelectedStickyBar() {
   const left = selected.seatsLeft;
   return (
     <StickyActionBar
-      meta={`${selected.start} · ${left <= FEW_SEATS ? `${pad2(left)} LEFT` : `${pad2(left)} OPEN`}`}
+      meta={`${selected.start} · ${left <= FEW_SEATS ? `${pad2(left)} LEFT` : "SEATS OPEN"}`}
       price={formatINR(selected.price)}
       href={bookHref}
     />

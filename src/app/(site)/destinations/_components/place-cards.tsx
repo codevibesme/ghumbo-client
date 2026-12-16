@@ -1,5 +1,5 @@
 import { getAllTrips } from "@/features/tours/api";
-import { ComingSoonCard, DestinationTicket } from "@/features/destinations/components/destination-card";
+import { DestinationTicket } from "@/features/destinations/components/destination-card";
 import {
   dayRange,
   destinationHref,
@@ -12,8 +12,8 @@ import {
 import type { Destination } from "@/features/destinations/types";
 import { formatINR } from "@/lib/format";
 
-/** Live destinations as tickets, coming-soon ones as drawings. Shared by /destinations and country pages. */
-export async function PlaceCards({ live, soon }: { live: Destination[]; soon: Destination[] }) {
+/** Live destinations as tickets. Shared by /destinations and country pages. */
+export async function PlaceCards({ live }: { live: Destination[] }) {
   const all = await getAllTrips();
   const withTrips = live.map((d) => ({ d, trips: all.filter((t) => t.destination?.slug === d.slug) }));
   return (
@@ -38,9 +38,6 @@ export async function PlaceCards({ live, soon }: { live: Destination[]; soon: De
           />
         );
       })}
-      {soon.map((d) => (
-        <ComingSoonCard key={d.id} name={d.name} blurb={firstSentence(d.overview)} opening="Opening soon" />
-      ))}
     </div>
   );
 }

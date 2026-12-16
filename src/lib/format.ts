@@ -20,6 +20,7 @@ export function seatState(left: number): SeatState {
   return "open";
 }
 
+/** Counts show only once FEW_SEATS or fewer remain; above that it's just "Seats open". */
 export function seatLabel(left: number) {
   switch (seatState(left)) {
     case "soldOut":
@@ -29,12 +30,12 @@ export function seatLabel(left: number) {
     case "few":
       return `Only ${left} left`;
     default:
-      return `${left} seats left`;
+      return "Seats open";
   }
 }
 
 export function seatCaption(left: number) {
-  return left <= FEW_SEATS ? `Only ${left} left. Move fast.` : `${left} seats left`;
+  return left <= FEW_SEATS ? `Only ${left} left. Move fast.` : "Seats open";
 }
 
 const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
