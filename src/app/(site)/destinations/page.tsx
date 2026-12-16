@@ -9,7 +9,7 @@ import { PlaceCards } from "./_components/place-cards";
 
 export const metadata: Metadata = {
   title: "Destinations",
-  description: "Where Ghumbo runs fully planned trips, and where we open next.",
+  description: "Where Ghumbo runs fully planned trips.",
   alternates: { canonical: "/destinations" },
 };
 
@@ -22,7 +22,6 @@ export default async function DestinationsPage() {
     countries.map(async (c) => ({
       country: c,
       live: await getDestinations(countrySlug(c)),
-      soon: await getDestinations(countrySlug(c), "coming_soon"),
     })),
   );
 
@@ -35,10 +34,10 @@ export default async function DestinationsPage() {
           We open one destination at a time, and only when the stays, drivers and coordinators are ready.
         </p>
       </div>
-      {sections.map(({ country, live, soon }) => (
+      {sections.map(({ country, live }) => (
         <section key={country.id} className="flex flex-col gap-6">
           <SectionHeader title={country.name} action={<TextLink href={countryHref(country)}>About {country.name} →</TextLink>} />
-          <PlaceCards live={live} soon={soon} />
+          <PlaceCards live={live} />
         </section>
       ))}
     </main>

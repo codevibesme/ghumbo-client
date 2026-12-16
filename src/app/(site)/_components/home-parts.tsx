@@ -117,7 +117,7 @@ export function WhyGhumbo() {
 /* ------------------------------------------------------------------ */
 
 const STEPS = [
-  { title: "Pick a date", body: "Choose a trip and a fixed departure. Seats left are live on the board." },
+  { title: "Pick a date", body: "Choose a trip and a fixed departure. The board warns you when seats run low." },
   { title: "Pay for your seat", body: "One payment, taxes included. Done. 90% back if plans change 30+ days out." },
   {
     title: "Show up",

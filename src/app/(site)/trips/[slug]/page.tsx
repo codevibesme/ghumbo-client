@@ -135,9 +135,10 @@ async function TripView({ data }: { data: TripPageData }) {
                   <PeakNote />
                   <SelectedFares className="md:hidden" />
                   <p className="m-0 font-mono text-[12px] font-medium leading-[1.4] tracking-[0.04em] text-muted">
-                    PER PERSON, TWIN SHARING · TAXES INCLUDED · EACH SQUARE IS ONE SEAT
+                    PER PERSON, TWIN SHARING · TAXES INCLUDED
                   </p>
-                  <SeatLegend />
+                  {/* Seat squares only show on dates with few seats left, so the legend follows them. */}
+                  {departures.some((d) => d.seatsLeft > 0 && d.seatsLeft <= FEW_SEATS) && <SeatLegend />}
                 </div>
               ) : (
                 <EmptyState icon={<CalendarDays size={24} aria-hidden />} title="No open dates right now">
@@ -222,10 +223,7 @@ function SeatLegend() {
   return (
     <ul aria-hidden className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
       <li className={item}>
-        <span className={`${sq} bg-signal`} /> Open seat
-      </li>
-      <li className={item}>
-        <span className={`${sq} bg-seat-amber`} /> Open, few left
+        <span className={`${sq} bg-seat-amber`} /> Open seat
       </li>
       <li className={item}>
         <span className={`${sq} bg-tear`} /> Taken
@@ -516,7 +514,8 @@ function tripLd({ trip, departures, rawDepartures }: TripPageData, reviews: Trip
             : "https://schema.org/InStock",
       availabilityStarts: rawDepartures[i].startDate,
       availabilityEnds: rawDepartures[i].endDate,
-      inventoryLevel: { "@type": "QuantitativeValue", value: d.seatsLeft },
+      // The count is public only once few seats remain, same as the page.
+      ...(d.seatsLeft <= FEW_SEATS ? { inventoryLevel: { "@type": "QuantitativeValue", value: d.seatsLeft } } : {}),
       url: `https://ghumbo.com/trips/${trip.slug}`,
       seller: { "@id": ORG_ID },
     })),

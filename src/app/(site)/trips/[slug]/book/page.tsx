@@ -28,13 +28,13 @@ export const instant = false;
 /** "FRI 13 NOV" → "Fri 13 Nov" (departure-selection has the same, but it's a client module). */
 const sentenceDate = (d: string) => d.replace(/\b([A-Z])([A-Z]+)\b/g, (_, a: string, b: string) => a + b.toLowerCase());
 
-/** "Only 3 left. Move fast." / "11 seats left". */
+/** "Only 3 left. Move fast." / "Seats open" (no count above FEW_SEATS). */
 function seatsLine(left: number) {
   const state = seatState(left);
   if (state === "soldOut") return "Sold out";
   if (state === "last") return "Last seat. Move fast.";
   if (state === "few") return `Only ${left} left. Move fast.`;
-  return `${left} seats left`;
+  return "Seats open";
 }
 
 // B08 Checkout. ?departure=<id> is the date picked on the trip page; ?travellers=a,b ticks saved travellers
