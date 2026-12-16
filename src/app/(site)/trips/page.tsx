@@ -11,7 +11,7 @@ import { Stamp } from "@/components/ui/stamp";
 import { TearLine } from "@/components/ui/tear-line";
 import { TextLink } from "@/components/ui/text-link";
 import { buttonClasses, textLinkClasses } from "@/components/ui/variants";
-import { abs, HOME_CITY } from "@/config/seo";
+import { abs, HOME_CITY, ogBase } from "@/config/seo";
 import { getAllTrips, searchTrips } from "@/features/tours/api";
 import { SortSelect } from "@/features/tours/components/sort-select";
 import { TourCard } from "@/features/tours/components/tour-cards";
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   title: `All trips from ${HOME_CITY}`,
   description: `Every fully planned Ghumbo trip from ${HOME_CITY}, on fixed dates: weekends, long weekends and holiday breaks. Prices per person, twin sharing, taxes included.`,
   alternates: { canonical: "/trips" },
+  openGraph: ogBase("/trips"),
 };
 
 /** ItemList of every live trip, for crawlers (docs/seo-geo-guidelines.md §5). Cached, so it prerenders. */

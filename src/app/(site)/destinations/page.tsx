@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
 import { TextLink } from "@/components/ui/text-link";
-import { abs, HOME_CITY } from "@/config/seo";
+import { abs, HOME_CITY, ogBase } from "@/config/seo";
 import { getCountries, getDestinations } from "@/features/destinations/api";
 import { countryHref, countrySlug, destinationHref } from "@/features/destinations/lib";
 import { PlaceCards } from "./_components/place-cards";
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: `Destinations from ${HOME_CITY}`,
   description: `Where Ghumbo's fully planned trips from ${HOME_CITY} go, with every trip, date and price for each place.`,
   alternates: { canonical: "/destinations" },
+  openGraph: ogBase("/destinations"),
 };
 
 // Every live country with its destinations. One country today, so this reads like B03 without the board.

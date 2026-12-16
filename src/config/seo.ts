@@ -14,6 +14,7 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const abs = (path: string) => `${SITE_URL}${path}`;
 
+
 /**
  * Where every trip starts today. Site-wide copy and the TravelAgency node lead with it
  * for search ("weekend trips from Kolkata"); change it here when trips start elsewhere too.
@@ -21,6 +22,23 @@ export const abs = (path: string) => `${SITE_URL}${path}`;
  */
 export const HOME_CITY = "Kolkata";
 export const HOME_REGION = "West Bengal";
+
+/** The site-wide share card (app/opengraph-image.tsx). */
+export const SITE_CARD = { url: "/opengraph-image", width: 1200, height: 630, alt: `Ghumbo: fully planned trips from ${HOME_CITY}` };
+
+/**
+ * Open Graph basics for a page: its canonical URL, the site-wide fields and the
+ * site card. A page's openGraph object replaces the root layout's (the inherited
+ * card included), so every page passes these through. Trip and destination pages
+ * pass siteCard: false: an explicit image would override their own opengraph-image.
+ */
+export const ogBase = (path: string, { siteCard = true } = {}) => ({
+  type: "website" as const,
+  siteName: "Ghumbo",
+  locale: "en_IN",
+  url: abs(path),
+  ...(siteCard && { images: [SITE_CARD] }),
+});
 
 /** Logo for search engines (Google wants a raster image, at least 112 px). */
 const LOGO_URL = "https://cdn.ghumbo.com/email/ghumbo-logo-ink-email.png";

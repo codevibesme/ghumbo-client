@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/config/seo";
 import Link from "next/link";
 import { GrievanceContact, LegalPage, type LegalSection } from "@/components/layout/legal-page";
 import { CANCELLATION_CHARGES, REFUND_WORKING_DAYS } from "@/config/legal";
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description:
     "What happens if you cancel a Ghumbo trip, or if we do: the charges by days before departure, how refunds are paid, and what happens when weather or roads stop a trip.",
   alternates: { canonical: "/cancellation-policy" },
+  openGraph: ogBase("/cancellation-policy"),
 };
 
 const contact = (

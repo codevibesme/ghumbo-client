@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/config/seo";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GrievanceContact, LegalPage, type LegalSection } from "@/components/layout/legal-page";
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   description:
     "What personal data Ghumbo collects when you sign in or book a trip, why, who we share it with, how long we keep it, and your rights under India’s DPDP Act.",
   alternates: { canonical: "/privacy" },
+  openGraph: ogBase("/privacy"),
 };
 
 /*
