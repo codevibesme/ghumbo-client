@@ -29,7 +29,7 @@ import { ItineraryDay, TagLegend } from "@/features/tours/components/itinerary-d
 import { PhotoGallery } from "@/features/tours/components/photo-gallery";
 import { RouteLine } from "@/features/tours/components/route-line";
 import { TourCard } from "@/features/tours/components/tour-cards";
-import { duration, mealsLine, toActivities, toTourSummaries } from "@/features/tours/mappers";
+import { duration, mealsLine, originCity, toActivities, toTourSummaries } from "@/features/tours/mappers";
 import { type TripPageData, getTripPageData, shortName } from "@/features/tours/trip-data";
 import type { Departure, TourSummary, Trip, TripNote, TripReview } from "@/features/tours/types";
 import { FEW_SEATS, formatINR, pad2 } from "@/lib/format";
@@ -48,9 +48,17 @@ export async function generateMetadata({ params }: PageProps<"/trips/[slug]">): 
   const { trip, departures } = data;
   const from = departures.length ? Math.min(...departures.map((d) => d.price)) : null;
   const cover = trip.assets[0];
+  const length = duration(trip.durationDays, trip.durationNights).replaceAll(" ", "");
+  // "from Kolkata" only when the trip leaves the city it starts in (not for the Kolkata city trips).
+  const origin = originCity([trip]);
+  const fromCity = origin && trip.destinationHub?.city !== origin ? ` from ${origin}` : "";
+  const lead = /[.!?]$/.test(trip.tagline) ? trip.tagline : `${trip.tagline}.`;
+  const price = from ? `from ${formatINR(from)} per person, taxes included` : null;
   return {
-    title: `${trip.name} · ${duration(trip.durationDays, trip.durationNights).replaceAll(" ", "")} trip${from ? ` from ${formatINR(from)}` : ""}`,
-    description: trip.overview.slice(0, 157).replace(/\s\S*$/, "") + "…",
+    title: `${trip.name}${fromCity ? ` tour${fromCity}` : ""} · ${length}${from ? ` from ${formatINR(from)}` : ""}`,
+    description: trip.tagline
+      ? `${lead} ${length}${fromCity}${price ? `, ${price}` : ""}.`
+      : trip.overview.slice(0, 157).replace(/\s\S*$/, "") + "…",
     alternates: { canonical: `/trips/${trip.slug}` },
     openGraph: cover ? { images: [{ url: cover.url, alt: cover.label ?? trip.name }] } : undefined,
   };

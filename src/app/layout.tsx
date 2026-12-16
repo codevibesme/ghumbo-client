@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { JsonLd } from "@/components/seo/json-ld";
-import { siteLd } from "@/config/seo";
+import { siteLd, HOME_CITY } from "@/config/seo";
 
 import "./globals.css";
 
@@ -22,11 +22,11 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://ghumbo.com"),
   title: {
-    default: "Ghumbo · Fully planned trips across India",
+    default: `Ghumbo · Weekend trips & tour packages from ${HOME_CITY}`,
     template: "%s · Ghumbo",
   },
   description:
-    "Travel more. Plan less. Fully planned trips across India, on fixed dates: stays, transfers, permits and the 4 am alarm, all sorted. Pick a date, pay online, just show up.",
+    `Travel more. Plan less. Fully planned weekend trips and tour packages from ${HOME_CITY}, on fixed dates: stays, trains, transfers and the 4 am alarm, all sorted.`,
   applicationName: "Ghumbo",
   openGraph: { type: "website", siteName: "Ghumbo", locale: "en_IN" },
   twitter: { card: "summary_large_image" },

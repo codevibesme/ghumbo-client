@@ -1,5 +1,6 @@
 import { CalendarDays, Check, ChevronDown, Mail, Phone, UserRound, UsersRound, X } from "lucide-react";
 import type { Metadata } from "next";
+import { HOME_CITY } from "@/config/seo";
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -30,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "How Ghumbo works",
     description:
-      "Pick a date, pay for your seat online and just show up. Fully planned trips across India: stays, transfers, permits and a coordinator, all sorted.",
+      `Pick a date, pay for your seat online and just show up. Fully planned trips from ${HOME_CITY}: stays, trains, transfers and permits, all sorted.`,
     alternates: { canonical: "/how-it-works" },
     openGraph: cover ? { images: [{ url: cover.url, alt: cover.label ?? "A Ghumbo trip" }] } : undefined,
   };
@@ -122,8 +123,8 @@ const FAQS: { q: string; a: string; link?: { label: string; href: string } }[] =
     a: "Yes, a quick one. Sign in with Google, your phone or email. No passwords. It keeps your travellers, bookings and receipts in one place.",
   },
   {
-    q: "Is the train or flight to the start point included?",
-    a: "No. Trips are land only. They start and end at a hub: New Jalpaiguri (NJP) or Bagdogra (IXB) for the hills, Kolkata (Howrah / Sealdah) for the south, Port Blair (IXZ) for the Andamans. We share the meeting time so you can plan.",
+    q: "Is the train to the start point included?",
+    a: "Every trip starts and ends in Kolkata. For Shantiniketan, Odisha and Vizag–Araku, the train from Howrah and back is included. Kolkata, Sundarbans, Digha and Gangasagar trips pick you up by road in central Kolkata. Getting to Kolkata itself is on you.",
   },
   {
     q: "What does twin sharing mean?",
