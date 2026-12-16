@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/config/seo";
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -23,7 +24,7 @@ import { isListable, monthLabel, toTourSummaries, toUpcomingBoardRow, vibeOption
 import { formatINR, formatTicketDate } from "@/lib/format";
 import { BookingSteps, HeroSearch, WhyGhumbo } from "./_components/home-parts";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: ogBase("/") };
 
 // T01 Home: hero, Leaving soon, Pick a trip, then destinations. Catalog data is cached, so the whole page prerenders.
 export default async function Home() {
