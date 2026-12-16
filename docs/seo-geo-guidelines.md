@@ -117,7 +117,7 @@ match the visible page.** Never mark up something the page doesn't show.
 | Page | Types |
 |---|---|
 | Site-wide (root layout) | `TravelAgency` (an `Organization`/`LocalBusiness` subtype): name, url, logo, telephone, email, address/areaServed, `sameAs` (Instagram, YouTube, Google Business Profile). `WebSite`. |
-| Tour | `["TouristTrip","Product"]` with `name`, `description`, `image`, `touristType`, `itinerary` (ItemList of places/days), `provider` → the TravelAgency `@id`, and **one `Offer` per open departure**: `price`, `priceCurrency: "INR"`, `availability` (InStock / LimitedAvailability ≤ 6 seats / SoldOut), `validFrom`, `availabilityStarts/Ends` = departure dates, `inventoryLevel` = seats left. `aggregateRating` + `review` only from verified, published traveller reviews shown on the page. `BreadcrumbList`. |
+| Tour | `["TouristTrip","Product"]` with `name`, `description`, `image`, `touristType`, `itinerary` (ItemList of places/days), `provider` → the TravelAgency `@id`, and **one `Offer` per open departure**: `price`, `priceCurrency: "INR"`, `availability` (InStock / LimitedAvailability ≤ 6 seats / SoldOut), `validFrom`, `availabilityStarts/Ends` = departure dates, `inventoryLevel` = seats left, only once 6 or fewer remain (the page never shows a count above that). `aggregateRating` + `review` only from verified, published traveller reviews shown on the page. `BreadcrumbList`. |
 | Destination | `TouristDestination` (name, description, `includesAttraction`) + `ItemList` of its tours + `BreadcrumbList` |
 | How it works / FAQ | `FAQPage` is optional (no Google rich result since May 2026; may still help other parsers). Only for Q&As visible on the page. |
 

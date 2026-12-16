@@ -245,3 +245,14 @@ export function monthLabel(key: string) {
   const [y, m] = key.split("-").map(Number);
   return `${MONTHS[m - 1]} ${y}`;
 }
+
+/**
+ * A city every given trip can be joined from ("Kolkata"; Digha's extra Santragachi
+ * pickup in Howrah doesn't count against it), or null when there's none. Page titles
+ * and descriptions say "from <city>" only when it holds.
+ */
+export function originCity(trips: { sourceHubs: TripHub[] }[]) {
+  if (!trips.length) return null;
+  const [first, ...rest] = trips.map((t) => new Set(t.sourceHubs.map((h) => h.city)));
+  return [...first].find((city) => rest.every((cities) => cities.has(city))) ?? null;
+}

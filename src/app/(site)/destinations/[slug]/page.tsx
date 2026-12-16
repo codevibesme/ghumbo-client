@@ -20,6 +20,7 @@ import {
   dayRange,
   destinationHref,
   destinationHubs,
+  firstSentence,
   hubsLabel,
   hubGroups,
   hubsNote,
@@ -28,9 +29,9 @@ import {
   tripStats,
 } from "@/features/destinations/lib";
 import type { Country, Destination } from "@/features/destinations/types";
-import { bySoonest, getTripsByDestination } from "@/features/tours/api";
+import { bySoonest, getAllTrips, getTripsByDestination } from "@/features/tours/api";
 import { TourCard } from "@/features/tours/components/tour-cards";
-import { shortName, toTourSummaries, tripHref, vibeOptions } from "@/features/tours/mappers";
+import { originCity, shortName, toTourSummaries, tripHref, vibeOptions } from "@/features/tours/mappers";
 import { formatINR } from "@/lib/format";
 import { PlaceCards } from "../_components/place-cards";
 
@@ -69,18 +70,24 @@ export async function generateMetadata({ params }: PageProps<"/destinations/[slu
   const place = await resolvePlace(slug);
   if (!place) return { title: "Destination not found" };
   if (place.kind === "country") {
+    const [places, all] = await Promise.all([getDestinations(countrySlug(place.country)), getAllTrips()]);
+    const origin = originCity(all);
+    const from = origin ? ` from ${origin}` : "";
     return {
-      title: `${place.country.name} trips`,
-      description: `Where Ghumbo runs fully planned trips in ${place.country.name}.`,
+      title: `${place.country.name} trips${from}`,
+      description: `Fully planned trips${from} to ${listNames(places.map((d) => d.name))}, on fixed dates. Prices per person, twin sharing, taxes included.`,
       alternates: { canonical: `/destinations/${slug}` },
     };
   }
   const trips = await getTripsByDestination(slug);
   const stats = tripStats(trips);
   const cover = place.destination.assets[0];
+  const origin = originCity(trips);
+  const from = origin ? ` from ${origin}` : "";
+  const count = `${plural(stats.count, "fully planned trip")}${from}`;
   return {
-    title: `${place.destination.name} trips${stats.count ? ` · ${stats.count} trips${stats.priceFrom ? ` from ${formatINR(stats.priceFrom)}` : ""}` : ""}`,
-    description: place.destination.overview.slice(0, 157).replace(/\s\S*$/, "") + "…",
+    title: `${place.destination.name} trips${from}${stats.count ? ` · ${plural(stats.count, "trip")}${stats.priceFrom ? ` from ${formatINR(stats.priceFrom)}` : ""}` : ""}`,
+    description: `${firstSentence(place.destination.overview)} ${stats.count ? `${count}${stats.priceFrom ? `, from ${formatINR(stats.priceFrom)} per person` : ""}.` : ""}`.trim(),
     alternates: { canonical: `/destinations/${slug}` },
     openGraph: cover ? { images: [{ url: cover.url, alt: cover.label ?? place.destination.name }] } : undefined,
   };
@@ -103,6 +110,9 @@ export default async function PlacePage({ params }: PageProps<"/destinations/[sl
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** ["A", "B", "C"] → "A, B and C". */
+const listNames = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "India"));
 
 /** Season of the earliest departure: trips run autumn to spring, so "2026-11-07" → "2026–27". */
 function seasonLabel(dates: string[]) {

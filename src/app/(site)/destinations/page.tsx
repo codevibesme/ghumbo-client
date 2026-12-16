@@ -1,15 +1,17 @@
 import { cacheLife } from "next/cache";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { SectionHeader } from "@/components/ui/section-header";
 import { TextLink } from "@/components/ui/text-link";
+import { abs, HOME_CITY } from "@/config/seo";
 import { getCountries, getDestinations } from "@/features/destinations/api";
-import { countryHref, countrySlug } from "@/features/destinations/lib";
+import { countryHref, countrySlug, destinationHref } from "@/features/destinations/lib";
 import { PlaceCards } from "./_components/place-cards";
 
 export const metadata: Metadata = {
-  title: "Destinations",
-  description: "Where Ghumbo runs fully planned trips.",
+  title: `Destinations from ${HOME_CITY}`,
+  description: `Where Ghumbo's fully planned trips from ${HOME_CITY} go, with every trip, date and price for each place.`,
   alternates: { canonical: "/destinations" },
 };
 
@@ -25,8 +27,17 @@ export default async function DestinationsPage() {
     })),
   );
 
+  const places = sections.flatMap((s) => s.live);
   return (
     <main className="page-container flex flex-1 flex-col gap-10 pt-8 pb-16">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: `Destinations from ${HOME_CITY}`,
+          itemListElement: places.map((d, i) => ({ "@type": "ListItem", position: i + 1, url: abs(destinationHref(d)), name: d.name })),
+        }}
+      />
       <div className="flex flex-col gap-3">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Destinations" }]} />
         <h1 className="m-0 type-h1">Destinations</h1>
