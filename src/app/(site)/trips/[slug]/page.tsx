@@ -11,7 +11,7 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { TearLine } from "@/components/ui/tear-line";
 import { TextLink } from "@/components/ui/text-link";
 import { buttonClasses } from "@/components/ui/variants";
-import { ORG_ID } from "@/config/seo";
+import { ogBase, ORG_ID } from "@/config/seo";
 import { supportPhone } from "@/config/site";
 import { destinationHref, summary } from "@/features/destinations/lib";
 import { getAllTrips, getReviews, getTripsByDestination } from "@/features/tours/api";
@@ -29,10 +29,11 @@ import { ItineraryDay, TagLegend } from "@/features/tours/components/itinerary-d
 import { PhotoGallery } from "@/features/tours/components/photo-gallery";
 import { RouteLine } from "@/features/tours/components/route-line";
 import { TourCard } from "@/features/tours/components/tour-cards";
-import { duration, mealsLine, originCity, toActivities, toTourSummaries } from "@/features/tours/mappers";
+import { duration, mealsLine, toActivities, toTourSummaries } from "@/features/tours/mappers";
+import { tripShare } from "@/features/seo/share-text";
 import { type TripPageData, getTripPageData, shortName } from "@/features/tours/trip-data";
 import type { Departure, TourSummary, Trip, TripNote, TripReview } from "@/features/tours/types";
-import { FEW_SEATS, formatINR, pad2 } from "@/lib/format";
+import { FEW_SEATS, pad2 } from "@/lib/format";
 
 const NUMBER_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
@@ -45,22 +46,19 @@ export async function generateMetadata({ params }: PageProps<"/trips/[slug]">): 
   const { slug } = await params;
   const data = await getTripPageData(slug);
   if (!data) return { title: "Trip not found" };
-  const { trip, departures } = data;
-  const from = departures.length ? Math.min(...departures.map((d) => d.price)) : null;
-  const cover = trip.assets[0];
-  const length = duration(trip.durationDays, trip.durationNights).replaceAll(" ", "");
-  // "from Kolkata" only when the trip leaves the city it starts in (not for the Kolkata city trips).
-  const origin = originCity([trip]);
-  const fromCity = origin && trip.destinationHub?.city !== origin ? ` from ${origin}` : "";
+  const { trip } = data;
+  const { length, price, fromCity, shortTitle } = tripShare(data);
   const lead = /[.!?]$/.test(trip.tagline) ? trip.tagline : `${trip.tagline}.`;
-  const price = from ? `from ${formatINR(from)} per person, taxes included` : null;
+  const from = fromCity ? ` from ${fromCity}` : "";
+  const description = trip.tagline
+    ? `${lead} ${length}${from}${price ? `, from ${price} per person, taxes included` : ""}.`
+    : trip.overview.slice(0, 157).replace(/\s\S*$/, "") + "…";
   return {
-    title: `${trip.name}${fromCity ? ` tour${fromCity}` : ""} · ${length}${from ? ` from ${formatINR(from)}` : ""}`,
-    description: trip.tagline
-      ? `${lead} ${length}${fromCity}${price ? `, ${price}` : ""}.`
-      : trip.overview.slice(0, 157).replace(/\s\S*$/, "") + "…",
+    title: `${trip.name}${from ? ` tour${from}` : ""} · ${length}${price ? ` from ${price}` : ""}`,
+    description,
     alternates: { canonical: `/trips/${trip.slug}` },
-    openGraph: cover ? { images: [{ url: cover.url, alt: cover.label ?? trip.name }] } : undefined,
+    // Chat apps cut long titles, so link previews get the short form; the image is opengraph-image.tsx.
+    openGraph: { ...ogBase(`/trips/${trip.slug}`, { siteCard: false }), title: shortTitle, description },
   };
 }
 

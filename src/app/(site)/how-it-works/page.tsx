@@ -1,6 +1,6 @@
 import { CalendarDays, Check, ChevronDown, Mail, Phone, UserRound, UsersRound, X } from "lucide-react";
 import type { Metadata } from "next";
-import { HOME_CITY } from "@/config/seo";
+import { HOME_CITY, ogBase } from "@/config/seo";
 import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -26,14 +26,12 @@ import { formatINR } from "@/lib/format";
  */
 
 export async function generateMetadata(): Promise<Metadata> {
-  const trips = (await getAllTrips()).filter(isListable);
-  const cover = trips[0]?.asset;
   return {
     title: "How Ghumbo works",
     description:
       `Pick a date, pay for your seat online and just show up. Fully planned trips from ${HOME_CITY}: stays, trains, transfers and permits, all sorted.`,
     alternates: { canonical: "/how-it-works" },
-    openGraph: cover ? { images: [{ url: cover.url, alt: cover.label ?? "A Ghumbo trip" }] } : undefined,
+    openGraph: ogBase("/how-it-works"),
   };
 }
 

@@ -1,5 +1,6 @@
 import { CalendarRange, IndianRupee, MapPin, Sun } from "lucide-react";
 import type { Metadata } from "next";
+import { ogBase } from "@/config/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,7 @@ import { Kicker, SectionHeader } from "@/components/ui/section-header";
 import { TearLine } from "@/components/ui/tear-line";
 import { TextLink } from "@/components/ui/text-link";
 import { buttonClasses } from "@/components/ui/variants";
-import { getCountries, getCountry, getDestination, getDestinationById, getDestinations } from "@/features/destinations/api";
+import { getCountries, getDestinations } from "@/features/destinations/api";
 import {
   bestTimeNote,
   countryHref,
@@ -33,6 +34,7 @@ import { bySoonest, getAllTrips, getTripsByDestination } from "@/features/tours/
 import { TourCard } from "@/features/tours/components/tour-cards";
 import { originCity, shortName, toTourSummaries, tripHref, vibeOptions } from "@/features/tours/mappers";
 import { formatINR } from "@/lib/format";
+import { resolvePlace } from "@/features/destinations/place";
 import { PlaceCards } from "../_components/place-cards";
 
 /*
@@ -57,14 +59,6 @@ export async function generateStaticParams() {
   return slugs.flat().map((slug) => ({ slug }));
 }
 
-async function resolvePlace(slug: string) {
-  const destination = await getDestination(slug);
-  if (destination?.status === "live") return { kind: "destination" as const, destination, country: (await getDestinationById(destination.id))?.country };
-  const country = await getCountry(slug);
-  if (country && countrySlug(country) === slug) return { kind: "country" as const, country };
-  return null;
-}
-
 export async function generateMetadata({ params }: PageProps<"/destinations/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const place = await resolvePlace(slug);
@@ -77,11 +71,11 @@ export async function generateMetadata({ params }: PageProps<"/destinations/[slu
       title: `${place.country.name} trips${from}`,
       description: `Fully planned trips${from} to ${listNames(places.map((d) => d.name))}, on fixed dates. Prices per person, twin sharing, taxes included.`,
       alternates: { canonical: `/destinations/${slug}` },
+      openGraph: ogBase(`/destinations/${slug}`, { siteCard: false }),
     };
   }
   const trips = await getTripsByDestination(slug);
   const stats = tripStats(trips);
-  const cover = place.destination.assets[0];
   const origin = originCity(trips);
   const from = origin ? ` from ${origin}` : "";
   const count = `${plural(stats.count, "fully planned trip")}${from}`;
@@ -89,7 +83,7 @@ export async function generateMetadata({ params }: PageProps<"/destinations/[slu
     title: `${place.destination.name} trips${from}${stats.count ? ` · ${plural(stats.count, "trip")}${stats.priceFrom ? ` from ${formatINR(stats.priceFrom)}` : ""}` : ""}`,
     description: `${firstSentence(place.destination.overview)} ${stats.count ? `${count}${stats.priceFrom ? `, from ${formatINR(stats.priceFrom)} per person` : ""}.` : ""}`.trim(),
     alternates: { canonical: `/destinations/${slug}` },
-    openGraph: cover ? { images: [{ url: cover.url, alt: cover.label ?? place.destination.name }] } : undefined,
+    openGraph: ogBase(`/destinations/${slug}`, { siteCard: false }),
   };
 }
 

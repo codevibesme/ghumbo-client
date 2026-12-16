@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/config/seo";
 import Link from "next/link";
 import { GrievanceContact, LegalPage, type LegalSection } from "@/components/layout/legal-page";
 import { business, operator } from "@/config/legal";
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description:
     "The terms for booking and travelling with Ghumbo: how booking and payment work, what’s included, conduct on the trip, our responsibilities and how disputes are handled.",
   alternates: { canonical: "/terms" },
+  openGraph: ogBase("/terms"),
 };
 
 const sections: LegalSection[] = [
