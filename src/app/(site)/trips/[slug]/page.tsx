@@ -54,12 +54,25 @@ export async function generateMetadata({ params }: PageProps<"/trips/[slug]">): 
     ? `${lead} ${length}${from}${price ? `, from ${price} per person, taxes included` : ""}.`
     : trip.overview.slice(0, 157).replace(/\s\S*$/, "") + "…";
   return {
-    title: `${trip.name}${from ? ` tour${from}` : ""} · ${length}${price ? ` from ${price}` : ""}`,
+    title: tripTitle(trip.name, from, length, price),
     description,
     alternates: { canonical: `/trips/${trip.slug}` },
     // Chat apps cut long titles, so link previews get the short form; the image is opengraph-image.tsx.
     openGraph: { ...ogBase(`/trips/${trip.slug}`, { siteCard: false }), title: shortTitle, description },
   };
+}
+
+/**
+ * Search results show about 60 characters (" · Ghumbo" comes after). Drop the price tail first,
+ * then "tour from …", and only then cut the name; the description still carries the price.
+ */
+const TITLE_MAX = 56;
+function tripTitle(name: string, from: string, length: string, price: string | null) {
+  const tail = `${length}${price ? ` from ${price}` : ""}`;
+  const tour = from ? ` tour${from}` : "";
+  const short = shortName(name);
+  const options = [`${name}${tour} · ${tail}`, `${name}${tour}`, name, `${short}${tour}`];
+  return options.find((t) => t.length <= TITLE_MAX) ?? short;
 }
 
 // notFound() runs before anything streams, so an unknown slug is a real 404 (not a soft 404).
@@ -119,7 +132,7 @@ async function TripView({ data }: { data: TripPageData }) {
             className="grid grid-cols-[minmax(0,1fr)] items-start gap-y-14 md:gap-y-20 min-[960px]:grid-cols-[minmax(0,1fr)_380px] min-[960px]:gap-x-12"
           >
             <section aria-labelledby="h-over" className={`${left} flex flex-col gap-6`}>
-              <SectionHeader kicker="The trip" title={<span id="h-over">{`${days} days in ${shortName(trip.name)}, all planned`}</span>} />
+              <SectionHeader kicker="The trip" title={<span id="h-over">{`${days} ${trip.durationDays === 1 ? "day" : "days"} in ${shortName(trip.name)}, all planned`}</span>} />
               {/* The design's intro is two sentences; the full overview is in the JSON-LD description. */}
               <p className="m-0 max-w-[52ch] type-body-l">{summary(trip.overview)}</p>
               {ends.stops.length > 1 && (
