@@ -71,13 +71,22 @@ export function keepPercent(days: number) {
  * Refund if cancelled today (YYYY-MM-DD), and the last day this band holds:
  * "90% back until Wed 17 Feb". `lastDay` is null once nothing comes back.
  */
+/**
+ * "Wed 1 Dec", or "Wed 1 Dec 2027" when the date isn't in today's year, so a
+ * date a year out never reads as one that has already passed. `today` is "YYYY-MM-DD".
+ */
+export function dayLabel(iso: string, today: string) {
+  return formatShortDate(iso, { year: iso.slice(0, 4) !== today.slice(0, 4) });
+}
+
 export function refundPreview(b: Pick<UserBooking, "amount" | "startDate">, today: string) {
   const days = daysUntil(b.startDate, today);
   const keep = keepPercent(days);
-  const back = Math.round((total(b) * (100 - keep)) / 100);
+  // Rounded down, as the backend's calculateRefundAmount does, so the preview never promises more than we pay.
+  const back = Math.floor((total(b) * (100 - keep)) / 100);
   const floor = days >= 30 ? 30 : days >= 15 ? 15 : days >= 7 ? 7 : null;
   const lastDay =
-    floor === null ? null : formatShortDate(new Date(Date.parse(b.startDate.slice(0, 10)) - floor * DAY).toISOString());
+    floor === null ? null : dayLabel(new Date(Date.parse(b.startDate.slice(0, 10)) - floor * DAY).toISOString(), today);
   return { days, keep, back, backPercent: 100 - keep, lastDay, nextBackPercent: floor === null ? null : 100 - keepPercent(floor - 1) };
 }
 
