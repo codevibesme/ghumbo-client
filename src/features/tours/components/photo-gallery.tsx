@@ -27,13 +27,20 @@ export function PhotoGallery({ photos, alt }: { photos: Asset[]; alt: string }) 
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <div className="flex flex-col gap-2 md:gap-4">
         <div className="grid grid-cols-3 gap-2 md:grid-cols-[652fr_234fr_234fr] md:gap-4">
-          <figure className={cn(frame, "col-span-3 aspect-[4/3] md:col-span-1 md:row-span-2 md:aspect-auto")}>
+          <figure
+            className={cn(
+              frame,
+              "col-span-3 aspect-[4/3]",
+              // Alone, the hero spans the row; with tiles beside it, it takes their height.
+              rest.length === 0 ? "md:aspect-[21/9]" : "md:col-span-1 md:row-span-2 md:aspect-auto",
+            )}
+          >
             <Image
               src={hero.url}
               alt={hero.label ?? alt}
               fill
               priority
-              sizes="(min-width: 720px) 652px, 100vw"
+              sizes={rest.length === 0 ? "100vw" : "(min-width: 720px) 652px, 100vw"}
               className="object-cover"
             />
           </figure>

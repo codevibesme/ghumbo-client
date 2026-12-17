@@ -9,7 +9,7 @@ import { startYear } from "@/features/tours/mappers";
 import { formatINR } from "@/lib/format";
 
 /**
- * Group pass: the price panel beside the picker. Navy header with the logo,
+ * Your pass (GroupPass in code): the price panel beside the picker. Navy header with the logo,
  * FROM / TO / DEPART / RETURN, notched tear, fares, badges, one primary CTA.
  */
 export function GroupPass({
@@ -36,7 +36,7 @@ export function GroupPass({
   return (
     <aside aria-label="Your pass" className={cn("ticket-surface flex flex-col", className)}>
       <div className="flex items-center justify-between rounded-t-[4.5px] bg-passport px-5 py-3.5 text-on-passport">
-        <span className="font-mono text-[12px] font-semibold leading-none tracking-[0.08em]">GROUP PASS</span>
+        <span className="font-mono text-[12px] font-semibold leading-none tracking-[0.08em]">YOUR PASS</span>
         <Logo tone="stock" ground="var(--g-passport)" className="w-[104px]" />
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 px-5 pt-[18px] pb-3.5">
