@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/variants";
 import { legalLinks } from "@/config/legal";
 import { supportEmail, supportPhone } from "@/config/site";
-import { formatShortDate, formatStamp } from "@/features/account/lib";
+import { formatStamp } from "@/features/account/lib";
 import { CancelDialog } from "@/features/bookings/components/cancel-dialog";
 import {
   amountLabel,
@@ -14,6 +14,7 @@ import {
   money,
   paymentMethodLabel,
   perPerson,
+  dayLabel,
   refundPreview,
   travellersWord,
   type TripPack,
@@ -38,15 +39,15 @@ const cardTitle = "m-0 text-[22px] font-extrabold leading-[1.15] [font-stretch:1
  */
 /** The countdown stop for the trip pack, or the day-before email when it's too late for a pack. */
 function packStop(pack: TripPack, eve: string, today: string) {
-  if (!pack) return { when: formatShortDate(eve).toUpperCase(), what: "Departure email", done: eve.slice(0, 10) <= today };
+  if (!pack) return { when: dayLabel(eve, today).toUpperCase(), what: "Departure email", done: eve.slice(0, 10) <= today };
   if (!("day" in pack)) return { when: "SHORTLY", what: "Trip pack lands", done: false };
-  return { when: formatShortDate(pack.day).toUpperCase(), what: "Trip pack lands", done: pack.day.slice(0, 10) <= today };
+  return { when: dayLabel(pack.day, today).toUpperCase(), what: "Trip pack lands", done: pack.day.slice(0, 10) <= today };
 }
 
-function coordinatorNote(pack: TripPack, eve: string) {
-  if (!pack) return `Name & number in your departure email (${formatShortDate(eve)})`;
+function coordinatorNote(pack: TripPack, eve: string, today: string) {
+  if (!pack) return `Name & number in your departure email (${dayLabel(eve, today)})`;
   if (!("day" in pack)) return "Name & number in your trip pack, coming shortly";
-  return `Name & number in your trip pack (${formatShortDate(pack.day)})`;
+  return `Name & number in your trip pack (${dayLabel(pack.day, today)})`;
 }
 
 export function ConfirmedBooking({
@@ -69,7 +70,7 @@ export function ConfirmedBooking({
       ? [{ when: refund.lastDay.toUpperCase(), what: `Last day for ${refund.backPercent}% back`, done: false }]
       : []),
     packStop(pack, eve, today),
-    { when: formatShortDate(b.startDate).toUpperCase(), what: "Just show up", done: b.startDate.slice(0, 10) <= today },
+    { when: dayLabel(b.startDate, today).toUpperCase(), what: "Just show up", done: b.startDate.slice(0, 10) <= today },
   ];
 
   return (
@@ -95,17 +96,17 @@ export function ConfirmedBooking({
           </div>
           <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
             <Fact label="Depart">
-              <span className="font-mono text-[18px] font-semibold leading-[1.2]">{formatTicketDate(b.startDate)}</span>
+              <span className="font-mono text-[18px] font-semibold leading-[1.2]">{formatTicketDate(b.startDate, { year: b.startDate.slice(0, 4) !== today.slice(0, 4) })}</span>
             </Fact>
             <Fact label="Return">
-              <span className="font-mono text-[18px] font-semibold leading-[1.2]">{formatTicketDate(b.endDate)}</span>
+              <span className="font-mono text-[18px] font-semibold leading-[1.2]">{formatTicketDate(b.endDate, { year: b.endDate.slice(0, 4) !== today.slice(0, 4) })}</span>
             </Fact>
             <Fact label="Destination">
               <span className="text-[15px] font-semibold leading-[1.35]">{b.destinationName}</span>
             </Fact>
             <Fact label="Coordinator">
               <span className="text-[15px] font-semibold leading-[1.35]">
-                {coordinatorNote(pack, eve)}
+                {coordinatorNote(pack, eve, today)}
               </span>
             </Fact>
           </dl>
