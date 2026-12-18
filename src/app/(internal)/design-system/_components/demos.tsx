@@ -6,13 +6,13 @@ import { textLinkClasses } from "@/components/ui/variants";
 import { cn } from "@/lib/cn";
 
 export function ChipsDemo() {
-  const [active, setActive] = useState<string[]>(["Wildlife"]);
-  const [month, setMonth] = useState<string | null>("July");
+  const [active, setActive] = useState<string[]>(["Beaches"]);
+  const [month, setMonth] = useState<string | null>("January");
   const toggle = (c: string) => setActive((a) => (a.includes(c) ? a.filter((x) => x !== c) : [...a, c]));
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {["Mountains", "Wildlife", "Beaches", "Heritage"].map((c) => (
+      {["Beaches", "Wildlife", "Heritage", "Hills"].map((c) => (
         <Chip key={c} active={active.includes(c)} onClick={() => toggle(c)}>
           {c}
         </Chip>

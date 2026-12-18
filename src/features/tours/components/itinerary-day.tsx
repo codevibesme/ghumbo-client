@@ -62,7 +62,7 @@ export function ItineraryDay({
       </ol>
       {(meals || stay) && (
         <>
-          <div className="grid grid-cols-[1fr_2fr] gap-4 border-t border-rule pt-3">
+          <div className={cn("grid gap-4 border-t border-rule pt-3", meals && stay && "grid-cols-[1fr_2fr]")}>
             {meals && (
               <span className="flex flex-col gap-1.5">
                 <span className="type-stub text-muted">Meals</span>
