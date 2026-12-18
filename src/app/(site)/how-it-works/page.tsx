@@ -134,7 +134,7 @@ const FAQS: { q: string; a: string; link?: { label: string; href: string } }[] =
   },
   {
     q: "Why do some dates cost more?",
-    a: "Peak dates around Christmas, New Year and the May holidays cost more because stays and jeeps do. They carry a PEAK badge on every departure.",
+    a: "Peak dates around Christmas, New Year and the May holidays cost more because stays and jeeps do. They carry a Peak tag on every departure.",
   },
   {
     q: "What if I need to cancel?",
