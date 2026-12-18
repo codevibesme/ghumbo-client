@@ -19,8 +19,7 @@ const KIND: Record<NotificationKind, { className: string; icon: ReactNode }> = {
   ok: { className: "bg-green-tint text-green", icon: <Check size={18} strokeWidth={2.25} aria-hidden /> },
   money: { className: "bg-green-tint text-green", icon: <IndianRupee size={17} strokeWidth={2.25} aria-hidden /> },
   cancel: { className: "bg-rule text-muted", icon: <X size={18} strokeWidth={2.25} aria-hidden /> },
-  // Flap yellow keeps dark ink in both themes.
-  warn: { className: "bg-flap text-[#1a2230]", icon: <Bang /> },
+  warn: { className: "bg-sunk text-ink", icon: <Bang /> },
   alert: { className: "bg-red-fill text-on-red", icon: <Bang /> },
 };
 
@@ -78,7 +77,7 @@ export function NotificationList({
   if (!load.items.length)
     return (
       <div className={cn("flex flex-col items-center gap-2.5 py-9 text-center", pad)}>
-        <span className="inline-flex size-13 items-center justify-center rounded-full border-2 border-dashed border-tear text-muted">
+        <span className="inline-flex size-13 items-center justify-center rounded-full bg-sunk text-muted">
           <Bell size={20} aria-hidden />
         </span>
         <p className="m-0 text-[17px] font-bold leading-snug">All quiet here</p>
@@ -86,7 +85,7 @@ export function NotificationList({
           Booking, payment and refund updates show up here, and in your email.
         </p>
         <Link href="/trips" onClick={onNavigate} className="py-2.5 text-[14px] font-semibold text-link">
-          Find a trip →
+          Find a trip
         </Link>
       </div>
     );
@@ -95,13 +94,13 @@ export function NotificationList({
     <>
       {groupNotifications(load.items, now).map((group, gi) => (
         <section key={group.label} aria-label={group.label}>
-          <h3 className={cn("m-0 pt-3.5 pb-2 type-stub text-muted", pad, gi > 0 && "border-t border-rule")}>
+          <h3 className={cn("m-0 pt-4 pb-2 text-[13px] font-semibold text-muted", pad, gi > 0 && "border-t border-rule")}>
             {group.label}
           </h3>
           <ul
             className={cn(
               "m-0 list-none p-0",
-              variant === "page" && "border-y-[1.5px] border-line bg-card md:rounded-ticket md:border-x-[1.5px]",
+              variant === "page" && "bg-card md:overflow-hidden md:rounded-ticket",
             )}
           >
             {group.items.map((n, i) => (
@@ -153,8 +152,7 @@ function Row({
       className={cn(
         "flex items-start gap-3.5 py-3.5 transition-colors hover:bg-sunk",
         pad,
-        unread ? "bg-passport-tint/40 shadow-[inset_3px_0_0_var(--g-passport)]" : "bg-card",
-        n.kind === "alert" && "shadow-[inset_3px_0_0_var(--g-red-fill)]",
+        "bg-card",
       )}
     >
       <span className={cn("inline-flex size-9 shrink-0 items-center justify-center rounded-full", kind.className)}>
@@ -174,7 +172,7 @@ function Row({
           {n.title}
         </Link>
         <span className="text-[14px] leading-[1.4] text-muted">{n.body}</span>
-        <span className="mt-0.5 font-mono text-[11px] font-medium uppercase leading-tight tracking-[0.06em] text-muted">
+        <span className="mt-0.5 text-[13px] leading-tight text-muted">
           {notificationTime(n.createdAt, now)}
         </span>
         {n.action && (
@@ -182,7 +180,6 @@ function Row({
             href={n.action.href}
             onClick={follow}
             className={buttonClasses({
-              variant: "danger",
               size: "m",
               className: "relative z-10 mt-1.5 h-9 self-start px-3.5 text-[14px]",
             })}
@@ -192,9 +189,9 @@ function Row({
         )}
       </span>
       {unread ? (
-        <span aria-hidden className="mt-1.5 size-2.5 shrink-0 rounded-full bg-passport" />
+        <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-red" />
       ) : (
-        <span aria-hidden className="w-2.5 shrink-0" />
+        <span aria-hidden className="w-2 shrink-0" />
       )}
     </div>
   );

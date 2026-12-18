@@ -75,7 +75,7 @@ export function NotificationPreferences() {
     <section
       id="notifications"
       aria-labelledby="notifications-h"
-      className="flex scroll-mt-6 flex-col gap-4 rounded-ticket border-[1.5px] border-line bg-card px-4 pt-4 pb-2 md:px-6 md:pt-6"
+      className="flex scroll-mt-6 flex-col gap-4 rounded-ticket bg-card px-4 pt-4 pb-2 md:px-6 md:pt-6"
     >
       <div className="flex flex-col gap-1">
         <h2 id="notifications-h" className="m-0 type-h3">
@@ -90,13 +90,13 @@ export function NotificationPreferences() {
         <div aria-busy="true" className="flex flex-col">
           <span className="sr-only">Loading notification settings…</span>
           {ROWS.map((r) => (
-            <div key={r.key} className="h-[72px] border-t-[1.5px] border-rule py-3">
+            <div key={r.key} className="h-[72px] border-t border-rule py-3">
               <div className="h-full animate-pulse rounded-chip bg-sunk" />
             </div>
           ))}
         </div>
       ) : load.status === "error" ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-rule py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule py-4">
           <p className="m-0 type-small text-muted">Couldn’t load your notification settings.</p>
           <button
             type="button"
@@ -125,7 +125,7 @@ export function NotificationPreferences() {
                 checked={prefs[r.key]}
                 disabled={lastChannel || saving !== null}
                 onCheckedChange={(v) => toggle(r.key, v)}
-                className="border-t-[1.5px] border-rule py-3"
+                className="border-t border-rule py-3"
               />
             );
           })}

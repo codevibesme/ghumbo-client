@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
+import { TearLine } from "@/components/ui/tear-line";
 import { buttonClasses } from "@/components/ui/variants";
 import { legalLinks } from "@/config/legal";
 import { supportEmail, supportPhone } from "@/config/site";
@@ -22,14 +23,17 @@ import {
 } from "@/features/bookings/lib";
 import type { UserBooking } from "@/features/bookings/types";
 import { GENDER_LABEL, ageOn, travelerName } from "@/features/travelers/lib";
+import { StationRoute } from "@/features/tours/components/route-line";
 import { cn } from "@/lib/cn";
 import { formatTicketDate } from "@/lib/format";
 
 const DAY = 86_400_000;
 const shift = (iso: string, days: number) => new Date(Date.parse(iso.slice(0, 10)) + days * DAY).toISOString();
 
-const card = "rounded-ticket border-[1.5px] border-line bg-card";
-const cardTitle = "m-0 text-[22px] font-extrabold leading-[1.15] [font-stretch:115%]";
+const card = "rounded-ticket bg-card";
+const cardTitle = "m-0 type-h3";
+
+/** "DEPARTS IN 118 DAYS" / "11 OCT" from the shared helpers, in sentence / title case. */
 
 /**
  * T13 · a paid booking: the boarding pass (dates, coordinator), travellers and
@@ -39,9 +43,9 @@ const cardTitle = "m-0 text-[22px] font-extrabold leading-[1.15] [font-stretch:1
  */
 /** The countdown stop for the trip pack, or the day-before email when it's too late for a pack. */
 function packStop(pack: TripPack, eve: string, today: string) {
-  if (!pack) return { when: dayLabel(eve, today).toUpperCase(), what: "Departure email", done: eve.slice(0, 10) <= today };
-  if (!("day" in pack)) return { when: "SHORTLY", what: "Trip pack lands", done: false };
-  return { when: dayLabel(pack.day, today).toUpperCase(), what: "Trip pack lands", done: pack.day.slice(0, 10) <= today };
+  if (!pack) return { when: dayLabel(eve, today), what: "Departure email", done: eve.slice(0, 10) <= today };
+  if (!("day" in pack)) return { when: "Shortly", what: "Trip pack lands", done: false };
+  return { when: dayLabel(pack.day, today), what: "Trip pack lands", done: pack.day.slice(0, 10) <= today };
 }
 
 function coordinatorNote(pack: TripPack, eve: string, today: string) {
@@ -67,50 +71,62 @@ export function ConfirmedBooking({
   const countdown = [
     { when: formatStamp(b.createdAt).split(" · ")[0], what: "Booked & paid", done: true },
     ...(refund.lastDay && refund.backPercent > 0
-      ? [{ when: refund.lastDay.toUpperCase(), what: `Last day for ${refund.backPercent}% back`, done: false }]
+      ? [{ when: refund.lastDay, what: `Last day for ${refund.backPercent}% back`, done: false }]
       : []),
     packStop(pack, eve, today),
-    { when: dayLabel(b.startDate, today).toUpperCase(), what: "Just show up", done: b.startDate.slice(0, 10) <= today },
+    { when: dayLabel(b.startDate, today), what: "Just show up", done: b.startDate.slice(0, 10) <= today },
   ];
 
   return (
     <>
-      <section aria-labelledby="trip-h" className={cn(card, "overflow-hidden")}>
-        <div className="flex flex-wrap justify-between gap-3 bg-passport px-5 py-3.5 font-mono text-[12px] font-semibold leading-none tracking-[0.08em] text-on-passport">
-          <span>BOARDING PASS · {b.code}</span>
-          {!ended && <span className="text-flap">{departsIn(b.startDate, today)}</span>}
-        </div>
+      <section aria-labelledby="trip-h" className={card}>
         <div className="flex flex-col gap-5 p-5 md:p-7">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-col gap-2.5">
-              <Badge tone={ended ? "muted" : "open"} className="h-7 self-start px-2.5">
-                {ended ? "Travelled" : "Confirmed · paid in full"}
-              </Badge>
-              <h1 id="trip-h" className="m-0 text-[clamp(34px,4vw,48px)] font-extrabold leading-[1.02] tracking-[-0.02em] [font-stretch:125%]">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[14px] text-muted">
+            <span>
+              Your pass · <span className="font-mono">{b.code}</span>
+            </span>
+            {!ended && <span className="font-medium text-ink">{departsIn(b.startDate, today)}</span>}
+          </div>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex min-w-0 flex-col gap-3">
+              <Badge tone={ended ? "muted" : "open"}>{ended ? "Travelled" : "Confirmed · paid in full"}</Badge>
+              <h1 id="trip-h" className="m-0 type-h1">
                 {b.tripName}
               </h1>
             </div>
-            <Link href={`/trips/${b.tripSlug}`} className="py-3.5 text-[15px] font-semibold leading-none text-link">
-              Day-by-day plan →
+            <Link href={`/trips/${b.tripSlug}`} className="py-3.5 text-[15px] font-semibold leading-none text-link underline underline-offset-4">
+              Day-by-day plan
             </Link>
           </div>
-          <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-4">
-            <Fact label="Depart">
-              <span className="font-mono text-[18px] font-semibold leading-[1.2]">{formatTicketDate(b.startDate, { year: b.startDate.slice(0, 4) !== today.slice(0, 4) })}</span>
-            </Fact>
-            <Fact label="Return">
-              <span className="font-mono text-[18px] font-semibold leading-[1.2]">{formatTicketDate(b.endDate, { year: b.endDate.slice(0, 4) !== today.slice(0, 4) })}</span>
-            </Fact>
-            <Fact label="Destination">
-              <span className="text-[15px] font-semibold leading-[1.35]">{b.destinationName}</span>
-            </Fact>
-            <Fact label="Coordinator">
-              <span className="text-[15px] font-semibold leading-[1.35]">
-                {coordinatorNote(pack, eve, today)}
+          <StationRoute
+            tone={ended ? "muted" : "ink"}
+            from={
+              <span className="flex flex-col gap-0.5">
+                <span className="type-stub text-muted">Depart</span>
+                <span className="font-mono text-[18px] font-medium leading-[1.2]">
+                  {formatTicketDate(b.startDate, { year: b.startDate.slice(0, 4) !== today.slice(0, 4) })}
+                </span>
               </span>
-            </Fact>
-          </dl>
+            }
+            to={
+              <span className="flex flex-col gap-0.5">
+                <span className="type-stub text-muted">Return</span>
+                <span className="font-mono text-[18px] font-medium leading-[1.2]">
+                  {formatTicketDate(b.endDate, { year: b.endDate.slice(0, 4) !== today.slice(0, 4) })}
+                </span>
+              </span>
+            }
+          />
         </div>
+        <TearLine />
+        <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-5 p-5 md:grid-cols-2 md:px-7">
+          <Fact label="Destination">
+            <span className="text-[15px] font-semibold leading-[1.35]">{b.destinationName}</span>
+          </Fact>
+          <Fact label="Coordinator">
+            <span className="text-[15px] font-semibold leading-[1.35]">{coordinatorNote(pack, eve, today)}</span>
+          </Fact>
+        </dl>
       </section>
 
       <div className="grid items-start gap-6 md:grid-cols-2">
@@ -120,9 +136,9 @@ export function ConfirmedBooking({
           </h2>
           <ul className="m-0 list-none p-0">
             {b.travelers.map((t) => (
-              <li key={t.id} className="flex justify-between gap-3 border-t-[1.5px] border-dashed border-tear py-3">
+              <li key={t.id} className="flex justify-between gap-3 border-t border-rule py-3">
                 <span className="text-[16px] font-bold leading-[1.2]">{travelerName(t)}</span>
-                <span className="font-mono text-[12px] font-medium leading-[1.3] text-muted">
+                <span className="text-[13px] leading-[1.3] text-muted">
                   {GENDER_LABEL[t.gender][0]} · {ageOn(t.dateOfBirth, b.startDate)}
                 </span>
               </li>
@@ -148,18 +164,18 @@ export function ConfirmedBooking({
             <span>Taxes</span>
             <span>Included</span>
           </div>
-          <div className="flex items-baseline justify-between gap-3 border-t-[1.5px] border-line pt-3">
+          <div className="flex items-baseline justify-between gap-3 border-t border-rule pt-3">
             <span className="text-[17px] font-extrabold leading-none">Paid</span>
             <span className="text-[26px] font-extrabold leading-none">{amountLabel(b)}</span>
           </div>
           {(b.paymentMethod || b.paymentReferenceId) && (
-            <span className="font-mono text-[12px] font-medium leading-normal tracking-[0.04em] text-muted">
-              {/* "UPI · REF pay_…": Razorpay ids are case-sensitive, so only the labels are in caps. */}
-              {paymentMethodLabel(b.paymentMethod)?.toUpperCase()}
+            <span className="text-[13px] leading-normal text-muted">
+              {/* "UPI · ref pay_…": Razorpay ids are case-sensitive, so they stay as sent. */}
+              {paymentMethodLabel(b.paymentMethod)}
               {b.paymentMethod && b.paymentReferenceId && " · "}
               {b.paymentReferenceId && (
                 <>
-                  <span className="uppercase">Ref</span> {b.paymentReferenceId}
+                  Ref <span className="font-mono">{b.paymentReferenceId}</span>
                 </>
               )}
             </span>
@@ -172,19 +188,30 @@ export function ConfirmedBooking({
           <h2 id="when-h" className={cardTitle}>
             Countdown
           </h2>
-          <ol className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-4">
-            {countdown.map((c) => (
-              <li
-                key={c.what}
-                className={cn("flex flex-col gap-1.5 border-t-4 pt-3", c.done ? "border-passport" : "border-tear")}
-              >
-                <span className={cn("font-mono text-[12px] font-semibold leading-none tracking-[0.06em]", c.done ? "text-link" : "text-muted")}>
-                  {c.when}
-                  {c.done ? " · DONE" : ""}
-                </span>
-                <span className="text-[16px] font-bold leading-[1.25]">{c.what}</span>
-              </li>
-            ))}
+          {/* A route: done stops are filled ink, the trip itself is the red stop at the end. */}
+          <ol className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 md:grid-cols-4 md:gap-x-0">
+            {countdown.map((c, i) => {
+              const last = i === countdown.length - 1;
+              return (
+                <li key={c.what} className="flex flex-col gap-2.5">
+                  <span aria-hidden className="flex items-center">
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full",
+                        last ? "size-3.5 bg-red" : "size-2.5",
+                        !last && (c.done ? "bg-ink" : "bg-card shadow-[inset_0_0_0_3px_var(--g-ink)]"),
+                      )}
+                    />
+                    {!last && <span className={cn("h-[3px] flex-1", c.done ? "bg-ink" : "bg-rule")} />}
+                  </span>
+                  <span className="pr-3 text-[13px] leading-none text-muted">
+                    {c.when}
+                    {c.done ? " · done" : ""}
+                  </span>
+                  <span className="pr-3 text-[16px] font-bold leading-[1.25]">{c.what}</span>
+                </li>
+              );
+            })}
           </ol>
         </section>
       )}
@@ -226,7 +253,7 @@ function PlansChanged({
   return (
     <section
       aria-labelledby="change-h"
-      className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-ticket border-[1.5px] border-dashed border-line p-6"
+      className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-ticket bg-sunk p-6"
     >
       <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-2">
         <h2 id="change-h" className={cardTitle}>
@@ -266,7 +293,7 @@ function PlansChanged({
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1">
       <dt className="type-stub text-muted">{label}</dt>
       <dd className="m-0 flex flex-col gap-1">{children}</dd>
     </div>

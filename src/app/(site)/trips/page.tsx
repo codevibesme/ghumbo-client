@@ -7,8 +7,6 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeader } from "@/components/ui/section-header";
-import { Stamp } from "@/components/ui/stamp";
-import { TearLine } from "@/components/ui/tear-line";
 import { TextLink } from "@/components/ui/text-link";
 import { buttonClasses, textLinkClasses } from "@/components/ui/variants";
 import { abs, HOME_CITY, ogBase } from "@/config/seo";
@@ -119,9 +117,9 @@ function hrefWith(filters: Filters, key: keyof Filters, value: string | undefine
 
 const chipClasses = (active: boolean) =>
   cn(
-    "inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-chip border-[1.5px] px-3.5 no-underline md:h-10",
-    "font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em]",
-    active ? "border-passport bg-passport text-on-passport" : "border-line bg-card text-ink hover:bg-stock",
+    "inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-4 no-underline md:h-10",
+    "font-sans text-[14px] font-semibold leading-none",
+    active ? "bg-passport text-on-passport" : "bg-passport-tint text-ink hover:bg-rule",
   );
 
 function ChipLinks({ name, options, filters, label }: { name: keyof Filters; options: Option[]; filters: Filters; label: string }) {
@@ -151,7 +149,7 @@ function FilterGroup({ title, name, options, filters }: { title: string; name: k
   if (!options.length) return null;
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="m-0 type-label text-ink">{title}</h3>
+      <h3 className="m-0 type-label">{title}</h3>
       <ChipLinks name={name} options={options} filters={filters} label={title} />
     </div>
   );
@@ -178,8 +176,8 @@ function facets(catalog: TripListItem[]) {
   ].map(([value, label]) => ({ value, label }));
   const months: Option[] = [...new Set(catalog.filter(isListable).map((t) => t.nextDeparture.startDate.slice(0, 7)))]
     .sort()
-    // Chips read "NOV", as on the canvas; the applied chip spells it out.
-    .map((m) => ({ value: m, label: monthLabel(m).slice(0, 3).toUpperCase() }));
+    // Chips read "Nov"; the applied chip spells it out.
+    .map((m) => ({ value: m, label: monthLabel(m).slice(0, 3) }));
   return { destinations, months, vibes: vibeOptions(catalog) };
 }
 
@@ -229,7 +227,7 @@ function TripsBoard({ trips, catalog, filters }: { trips: TripListItem[] | null;
     <>
       <div className="flex flex-col">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Trips" }]} />
-        <h1 className="m-0 mt-4 type-h1">All trips</h1>
+        <h1 className="m-0 mt-5 type-h1">All trips</h1>
         <p className="m-0 mt-4 max-w-[52ch] type-body-l font-semibold" aria-live="polite">
           {countLine(trips, shown.length, filters)}
         </p>
@@ -243,15 +241,14 @@ function TripsBoard({ trips, catalog, filters }: { trips: TripListItem[] | null;
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside aria-label="Filters" className="ticket-surface hidden flex-col lg:sticky lg:top-6 lg:flex">
-          <div className="flex min-h-[60px] items-center justify-between px-5 py-2">
-            <h2 className="m-0 type-label text-ink">Filters</h2>
+          <div className="flex min-h-[60px] items-center justify-between border-b border-rule px-5 py-2">
+            <h2 className="m-0 text-[17px] font-bold">Filters</h2>
             {filterCount > 0 && (
               <Link href={clearAllHref} rel="nofollow" className={textLinkClasses()}>
                 Clear all
               </Link>
             )}
           </div>
-          <TearLine />
           <div className="flex flex-col gap-6 px-5 pt-4 pb-6">{panel}</div>
         </aside>
 
@@ -272,7 +269,7 @@ function TripsBoard({ trips, catalog, filters }: { trips: TripListItem[] | null;
                 <Funnel size={20} strokeWidth={1.75} aria-hidden />
                 Filters{filterCount > 0 && ` (${filterCount})`}
               </summary>
-              <div className="mt-3 flex flex-col gap-6 rounded-ticket border-[1.5px] border-line bg-card p-5">{panel}</div>
+              <div className="mt-3 flex flex-col gap-6 rounded-ticket bg-card p-5">{panel}</div>
             </details>
             <div className="absolute top-0 right-0 w-[calc(50%-6px)]">
               <SortSelect
@@ -286,13 +283,13 @@ function TripsBoard({ trips, catalog, filters }: { trips: TripListItem[] | null;
           </div>
 
           <div className="hidden flex-wrap items-center gap-3 lg:flex">
-            <span className="type-label text-ink">Sort</span>
+            <span className="type-label">Sort</span>
             <ChipLinks name="sort" options={SORTS} filters={filters} label="Sort" />
           </div>
           <noscript>
             {/* Without JS the phone select can't navigate: show the chips there too. */}
             <div className="flex flex-wrap items-center gap-3 lg:hidden">
-              <span className="type-label text-ink">Sort</span>
+              <span className="type-label">Sort</span>
               <ChipLinks name="sort" options={SORTS} filters={filters} label="Sort" />
             </div>
           </noscript>
@@ -307,8 +304,8 @@ function TripsBoard({ trips, catalog, filters }: { trips: TripListItem[] | null;
                   rel="nofollow"
                   scroll={false}
                   className={cn(
-                    "inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-chip border-[1.5px] border-passport bg-passport-tint pr-2.5 pl-3.5 no-underline md:h-10",
-                    "font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-link",
+                    "inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-passport pr-3 pl-4 no-underline md:h-10",
+                    "font-sans text-[14px] font-semibold leading-none text-on-passport",
                   )}
                 >
                   {a.label}
@@ -321,7 +318,7 @@ function TripsBoard({ trips, catalog, filters }: { trips: TripListItem[] | null;
             </div>
           )}
 
-          <hr className="m-0 border-0 border-t-2 border-dashed border-tear" />
+          <hr className="m-0 border-0 border-t border-rule" />
           <TripsResults trips={trips} shown={shown} catalog={catalog} filters={filters} searchMissed={searchMissed} />
         </section>
       </div>
@@ -363,7 +360,7 @@ function TripsResults({
     );
   }
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-6">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-x-8 gap-y-12">
       {toTourSummaries(shown).map((t) => (
         <TourCard key={t.href} tour={t} />
       ))}
@@ -378,8 +375,8 @@ function Suggestions({ catalog }: { catalog: TripListItem[] }) {
   if (!picks.length) return null;
   return (
     <section className="flex flex-col gap-6 pt-6">
-      <SectionHeader kicker="Leaving soon" title="Try these instead" action={<TextLink href="/trips">All trips →</TextLink>} />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(256px,100%),1fr))] gap-6">
+      <SectionHeader kicker="Leaving soon" title="Try these instead" action={<TextLink href="/trips">All trips</TextLink>} />
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(256px,100%),1fr))] gap-x-8 gap-y-12">
         {picks.map((t) => (
           <TourCard key={t.href} tour={t} />
         ))}
@@ -400,11 +397,11 @@ function NoResults({ q, filters, catalog }: { q: string; filters: Filters; catal
 
   return (
     <div className="flex flex-col gap-12">
-      <section aria-label="No trips found" className="ticket-surface flex flex-col gap-4 p-6 md:p-8">
-        <span className="self-start px-1 pt-1 pb-2">
-          <Stamp>0 trips · {q.length > 24 ? `${q.slice(0, 24)}…` : q}</Stamp>
+      <section aria-label="No trips found" className="flex flex-col gap-4 rounded-ticket bg-sunk p-6 md:p-10">
+        <span className="type-label">
+          0 trips · <span className="font-mono">{q.length > 24 ? `${q.slice(0, 24)}…` : q}</span>
         </span>
-        <h2 className="m-0 type-h2">Nothing on the board for “{q}”.</h2>
+        <h2 className="m-0 type-h1">Nothing on the board for “{q}”.</h2>
         <p className="m-0 max-w-[60ch] type-body">
           We looked through trip names, destinations and descriptions.
           {places.length > 0 && ` Try a place, like ${places.join(" or ")}, or clear the search to see every trip.`}
@@ -423,8 +420,8 @@ function NoResults({ q, filters, catalog }: { q: string; filters: Filters; catal
 
       {suggestions.length > 0 && (
         <section className="flex flex-col gap-6">
-          <SectionHeader kicker="Leaving soon" title="Try these instead" action={<TextLink href="/trips">All trips →</TextLink>} />
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(256px,100%),1fr))] gap-6">
+          <SectionHeader kicker="Leaving soon" title="Try these instead" action={<TextLink href="/trips">All trips</TextLink>} />
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(256px,100%),1fr))] gap-x-8 gap-y-12">
             {suggestions.map((t) => (
               <TourCard key={t.href} tour={t} />
             ))}

@@ -54,3 +54,10 @@ export function formatTicketDate(date: Date | string, { year = false } = {}) {
   const base = `${WEEKDAYS[d.getUTCDay()]} ${pad2(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]}`;
   return year ? `${base} ${d.getUTCFullYear()}` : base;
 }
+
+/** Caps labels from the catalogue ("DAY 2 · 04:45", "3 NIGHTS") → sentence case. Mixed-case text is left alone. */
+export function sentenceCaps(label: string) {
+  if (/[a-z]/.test(label)) return label;
+  const lower = label.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}

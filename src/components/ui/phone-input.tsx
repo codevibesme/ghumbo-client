@@ -10,14 +10,14 @@ export function PhoneInput({ id, className, ...props }: Omit<ComponentProps<"inp
   return (
     <span
       className={cn(
-        "flex h-[52px] overflow-hidden rounded-ticket border-[1.5px] border-line bg-card",
+        "flex h-[52px] overflow-hidden rounded-field border border-line bg-card",
         "has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--g-focus)",
         "has-aria-invalid:border-2 has-aria-invalid:border-red",
         "has-[input:disabled]:bg-sunk",
         className,
       )}
     >
-      <span className="flex items-center border-r-[1.5px] border-rule bg-sunk px-3.5 font-mono text-[16px] font-semibold leading-none text-ink">
+      <span className="flex items-center border-r border-rule bg-sunk px-3.5 font-sans text-[16px] font-semibold leading-none text-ink">
         +91
       </span>
       <input

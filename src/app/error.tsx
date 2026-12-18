@@ -17,7 +17,7 @@ export default function AppError({ error, retry }: { error: Error & { digest?: s
       <title>Something went wrong · Ghumbo</title>
       <meta name="robots" content="noindex" />
       <Link href="/" aria-label="Ghumbo home">
-        <Logo />
+        <Logo className="w-[150px]" />
       </Link>
       <h1 className="m-0 type-h1">Something went wrong.</h1>
       <p className="m-0 max-w-[52ch] type-body-l">Try again in a moment. Your session and any request you sent are safe.</p>

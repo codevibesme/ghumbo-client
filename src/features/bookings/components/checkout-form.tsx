@@ -28,6 +28,8 @@ import { openRazorpay, paymentResultHref, razorpayKeyId, ulid } from "../checkou
 import { bookingHref } from "../lib";
 import type { PaymentOrder } from "../types";
 import { HoldBanner } from "./hold-banner";
+import { TearLine } from "@/components/ui/tear-line";
+import { StationRoute } from "@/features/tours/components/route-line";
 
 /** Most travellers on one booking; the date's seats left can lower it. */
 const MAX_TRAVELLERS = 8;
@@ -36,13 +38,13 @@ const HOLD_MS = 10 * 60 * 1000;
 
 type Errors = Partial<Record<"travellers" | "consent" | "form", ReactNode>>;
 
-/** One numbered card: big passport-blue number, title, optional mono aside on the right. */
+/** One numbered card: quiet mono number, condensed title, optional aside on the right. */
 function Step({ n, title, aside, children }: { n: number; title: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <section className="ticket-surface flex flex-col gap-4 p-5 md:p-6">
       <div className="flex flex-wrap items-baseline gap-3">
-        <span className="text-[28px] font-extrabold leading-none text-link [font-stretch:115%]">{pad2(n)}</span>
-        <h2 className="m-0 text-[22px] font-extrabold leading-[1.15] [font-stretch:115%]">{title}</h2>
+        <span className="font-mono text-[15px] font-medium leading-none text-muted">{pad2(n)}</span>
+        <h2 className="m-0 type-h3">{title}</h2>
         {aside && <span className="ml-auto">{aside}</span>}
       </div>
       {children}
@@ -58,6 +60,8 @@ export type CheckoutTrip = {
   image: { src: string; alt: string } | null;
   /** "NJP / IXB" */
   from: string | null;
+  /** Where the trip goes: "Darjeeling" (the pass's red stop). */
+  to: string | null;
 };
 
 /**
@@ -153,10 +157,10 @@ export function CheckoutForm({
 
   if (max === 0 && !held) {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-ticket border-2 border-dashed border-tear px-6 py-8">
+      <div className="flex flex-col items-start gap-3 rounded-ticket bg-sunk px-6 py-8">
         <h2 className="m-0 type-h3">Sold out. Join the next one.</h2>
         <p className="m-0 type-body text-muted">Every seat on {departure.start} is taken. Other dates may still have room.</p>
-        <Link href={`/trips/${trip.slug}#departures`}>Pick another date →</Link>
+        <Link href={`/trips/${trip.slug}#departures`}>Pick another date</Link>
       </div>
     );
   }
@@ -209,7 +213,7 @@ export function CheckoutForm({
               type="submit"
               form={formId}
               disabled={pending || !user}
-              className={buttonClasses({ variant: "danger", fullWidth: true, className: "h-14 text-[17px]" })}
+              className={buttonClasses({ fullWidth: true, className: "h-14 text-[17px]" })}
             >
               {pending ? (held ? "Opening Razorpay…" : "Holding your seats…") : count ? `Pay ${formatINR(totalAmount)}` : "Pick your travellers"}
             </button>
@@ -311,16 +315,14 @@ function TravellersStep({
       n={1}
       title="Travellers"
       aside={
-        <span className="font-mono text-[12px] font-medium uppercase leading-none tracking-[0.06em] text-muted">
-          {selected.length} selected
-        </span>
+        <span className="text-[14px] font-medium leading-none text-muted">{selected.length} selected</span>
       }
     >
       {!user || !today || result.status === "loading" ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           <span className="sr-only">Loading your travellers…</span>
           {[0, 1].map((i) => (
-            <div key={i} className="h-[68px] animate-pulse rounded-ticket border-[1.5px] border-rule bg-sunk" />
+            <div key={i} className="h-[68px] animate-pulse rounded-ticket bg-sunk" />
           ))}
         </div>
       ) : result.status === "error" ? (
@@ -351,7 +353,7 @@ function TravellersStep({
           {adding || result.data.length === 0 ? (
             <TravelerForm today={today} onCancel={result.data.length ? () => setAdding(false) : undefined} onSaved={added} />
           ) : (
-            <Button variant="secondary" size="m" className="self-start border-dashed bg-transparent" onClick={() => setAdding(true)}>
+            <Button variant="secondary" size="m" className="self-start" onClick={() => setAdding(true)}>
               <Plus size={18} aria-hidden /> Add a traveller
             </Button>
           )}
@@ -372,19 +374,11 @@ const BANDS = ["30+ days out", "15–29 days", "7–14 days", "Under 7 days"];
 function RefundStep({ errors: e, onConsent }: { errors: Errors; onConsent: () => void }) {
   return (
     <Step n={3} title="If plans change">
-      <dl className="m-0 grid grid-cols-2 overflow-hidden rounded-ticket border-[1.5px] border-line md:grid-cols-4">
+      <dl className="m-0 grid grid-cols-2 gap-2 md:grid-cols-4">
         {CANCELLATION_CHARGES.map((c, i) => (
-          <div
-            key={c.when}
-            className={cn(
-              "flex flex-col gap-1.5 p-3.5",
-              i % 2 === 0 && "border-r-[1.5px] border-line",
-              i < 2 && "max-md:border-b-[1.5px]",
-              i === 1 && "md:border-r-[1.5px]",
-            )}
-          >
-            <dt className="font-mono text-[11px] font-medium uppercase leading-[1.2] tracking-[0.06em] text-muted">{BANDS[i]}</dt>
-            <dd className={cn("m-0 text-[20px] font-extrabold leading-none", c.keep === 100 ? "text-red" : "text-link")}>
+          <div key={c.when} className="flex flex-col gap-1.5 rounded-ticket bg-sunk p-3.5">
+            <dt className="text-[13px] font-medium leading-[1.2] text-muted">{BANDS[i]}</dt>
+            <dd className={cn("m-0 text-[20px] font-extrabold leading-none", c.keep === 100 ? "text-red" : "text-ink")}>
               {c.keep === 100 ? "No refund" : `${100 - c.keep}% back`}
             </dd>
           </div>
@@ -432,10 +426,10 @@ function PayNote() {
       <p className="m-0 text-center text-[13px] leading-[1.45] text-muted">
         Razorpay’s secure checkout opens right here. Your seats are held for 10 minutes.
       </p>
-      <p className="m-0 flex flex-wrap items-center justify-center gap-1.5 text-center font-mono text-[11px] font-medium uppercase leading-[1.4] tracking-[0.06em] text-muted">
+      <p className="m-0 flex flex-wrap items-center justify-center gap-1.5 text-center text-[13px] font-medium leading-[1.4] text-muted">
         <Lock size={14} aria-hidden />
         Secure payment · UPI, card, netbanking ·{" "}
-        <Link href="/cancellation-policy" className="text-link">
+        <Link href="/cancellation-policy" className="text-link underline underline-offset-2">
           Refund rules →
         </Link>
       </p>
@@ -461,8 +455,8 @@ function TravellerTick({
   return (
     <label
       className={cn(
-        "flex min-h-16 cursor-pointer items-center gap-3.5 rounded-ticket border-[1.5px] border-line bg-card px-4 py-3",
-        checked && "border-passport bg-passport-tint",
+        "flex min-h-16 cursor-pointer items-center gap-3.5 rounded-ticket bg-sunk px-4 py-3",
+        checked && "bg-passport-tint shadow-[inset_0_0_0_2px_var(--g-ink)]",
         disabled && "cursor-not-allowed opacity-60",
       )}
     >
@@ -470,7 +464,7 @@ function TravellerTick({
       <span
         aria-hidden
         className={cn(
-          "inline-flex size-6 shrink-0 items-center justify-center rounded-chip border-[1.5px] border-line bg-card peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-passport",
+          "inline-flex size-6 shrink-0 items-center justify-center rounded-chip border-[1.5px] border-dash-muted bg-card peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-passport",
           checked && "border-passport bg-passport text-on-passport",
         )}
       >
@@ -478,7 +472,7 @@ function TravellerTick({
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate text-[16px] font-bold leading-[1.2]">{travelerName(t)}</span>
-        <span className="font-mono text-[12px] font-medium leading-[1.2] tracking-[0.04em] text-muted">{travelerShortMeta(t, today)}</span>
+        <span className="text-[13px] leading-[1.2] text-muted">{travelerShortMeta(t, today)}</span>
       </span>
       {you && <Badge tone="tint" className="ml-auto">You</Badge>}
     </label>
@@ -508,12 +502,12 @@ function SummaryRow({
   mono?: boolean;
 }) {
   return (
-    <div className={cn("flex items-baseline justify-between gap-3", strong && "border-t-[1.5px] border-line pt-3", muted && "text-muted")}>
+    <div className={cn("flex items-baseline justify-between gap-3", strong && "border-t border-rule pt-3", muted && "text-muted")}>
       <dt className={strong ? "text-[18px] font-extrabold leading-none" : "text-[15px] leading-[1.3]"}>{label}</dt>
       <dd
         className={cn(
           "m-0 text-right",
-          strong ? "text-[30px] font-extrabold leading-none [font-stretch:110%]" : "text-[15px] leading-[1.3]",
+          strong ? "text-[30px] font-extrabold leading-none tracking-[-0.02em]" : "text-[15px] leading-[1.3]",
           mono && "font-mono",
         )}
       >
@@ -523,7 +517,7 @@ function SummaryRow({
   );
 }
 
-/** The ticket beside the form: trip, dates, seats, price × travellers, total. */
+/** The pass beside the form: trip, the two ends on a route, dates, price × travellers, total. */
 function TicketSummary({
   trip,
   departure,
@@ -535,42 +529,63 @@ function TicketSummary({
   count: number;
   children: ReactNode;
 }) {
+  const end = (name: string) =>
+    cn("block font-extrabold leading-none [font-stretch:72%]", name.length > 12 ? "text-[20px]" : "text-[26px]");
   return (
-    <aside aria-label="Your trip" className="ticket-surface flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between gap-3 rounded-t-[4.5px] bg-passport px-5 py-3.5 text-on-passport">
-        <span className="font-mono text-[12px] font-semibold leading-none tracking-[0.08em]">YOUR TICKET</span>
-        <span className="font-mono text-[12px] font-semibold leading-none tracking-[0.08em] text-flap">{trip.length}</span>
+    <aside aria-label="Your trip" className="ticket-surface flex flex-col">
+      <div className="flex flex-col gap-3.5 px-5 pt-5 pb-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="type-label">Your pass</span>
+          <span className="font-mono text-[13px] leading-none text-muted">{trip.length}</span>
+        </div>
+        <h2 className="m-0 type-h3">{trip.name}</h2>
+        {trip.from && trip.to && (
+          <StationRoute
+            from={
+              <>
+                <span className="sr-only">From </span>
+                <span className={end(trip.from)}>{trip.from}</span>
+              </>
+            }
+            to={
+              <>
+                <span className="sr-only">to </span>
+                <span className={end(trip.to)}>{trip.to}</span>
+              </>
+            }
+          />
+        )}
       </div>
-      <div className="flex flex-col gap-3.5 p-5">
-        <h2 className="m-0 text-[24px] font-extrabold leading-[1.1] [font-stretch:115%]">{trip.name}</h2>
-        <dl className="m-0 grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1">
-            <dt className="type-stub text-muted">Depart</dt>
-            <dd className="m-0 font-mono text-[15px] font-semibold leading-[1.2]">{departure.start}</dd>
-            {(trip.from || departure.departTime) && (
-              <dd className="m-0 text-[13px] leading-[1.3] text-muted">
-                {[trip.from, departure.departTime].filter(Boolean).join(" · ")}
-              </dd>
-            )}
-          </div>
-          <div className="flex flex-col gap-1">
-            <dt className="type-stub text-muted">Return</dt>
-            <dd className="m-0 font-mono text-[15px] font-semibold leading-[1.2]">{departure.end.replace(/ \d{4}$/, "")}</dd>
-            {departure.returnTime && <dd className="m-0 text-[13px] leading-[1.3] text-muted">Drop by {departure.returnTime}</dd>}
-          </div>
-        </dl>
-      </div>
-      <div aria-hidden className="mx-5 border-t-2 border-dashed border-tear" />
+      <dl className="m-0 grid grid-cols-2 gap-3 border-t border-rule px-5 pt-4 pb-4">
+        <div className="flex flex-col gap-1">
+          <dt className="type-stub text-muted">Leaves</dt>
+          <dd className="m-0 font-mono text-[14px] font-medium leading-[1.2]">{departure.start}</dd>
+          {departure.departTime && (
+            <dd className="m-0 text-[13px] leading-[1.3] text-muted">
+              Pickup <span className="font-mono">{departure.departTime}</span>
+            </dd>
+          )}
+        </div>
+        <div className="flex flex-col gap-1">
+          <dt className="type-stub text-muted">Back</dt>
+          <dd className="m-0 font-mono text-[14px] font-medium leading-[1.2]">{departure.end.replace(/ \d{4}$/, "")}</dd>
+          {departure.returnTime && (
+            <dd className="m-0 text-[13px] leading-[1.3] text-muted">
+              Drop by <span className="font-mono">{departure.returnTime}</span>
+            </dd>
+          )}
+        </div>
+      </dl>
+      <TearLine />
       <dl className="m-0 flex flex-col gap-2.5 p-5">
         <SummaryRow
           label={`${formatINR(departure.price)} × ${count} ${count === 1 ? "traveller" : "travellers"}`}
           value={formatINR(departure.price * count)}
-          mono
         />
         <SummaryRow label="Taxes" value="Included" muted />
         <SummaryRow label="Booking fee" value="₹0" muted />
         <SummaryRow label="Total" value={formatINR(departure.price * count)} strong />
-        <span className="font-mono text-[11px] font-medium uppercase leading-[1.4] tracking-[0.06em] text-muted">Per person, twin sharing</span>
+        <span className="text-[13px] leading-[1.4] text-muted">Per person, twin sharing</span>
       </dl>
       {children}
     </aside>

@@ -6,8 +6,8 @@ import { cn } from "@/lib/cn";
 import { FieldContext } from "./field-context";
 
 /*
- * Label above: Plex Mono 500 12px caps, 0.08em, ink. Field: 52px, 1.5px ink,
- * 6px radius, white, Archivo 16. Error swaps the border to 2px stamp red, the
+ * Label above: Archivo 600 13px, sentence case, muted. Field: 52px, 1px hairline,
+ * 4px radius, white, Archivo 16. Error swaps the border to 2px red, the
  * label turns red and a message with an alert icon sits below; the control
  * gets aria-invalid + aria-describedby automatically.
  */
@@ -33,7 +33,7 @@ export function Field({ label, optional, hint, error, className, children }: Fie
   return (
     <FieldContext.Provider value={ctx}>
       <div className={cn("flex flex-col gap-2", className)}>
-        <label htmlFor={id} className={cn("type-label", error ? "text-red" : "text-ink")}>
+        <label htmlFor={id} className={cn("type-label", error && "text-red")}>
           {label}
           {optional && <span className="text-muted"> · optional</span>}
         </label>

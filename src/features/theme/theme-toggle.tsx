@@ -22,8 +22,8 @@ export function ThemeToggle({ tone = "default", className }: { tone?: "default" 
       onValueChange={(v) => v && setTheme(v as ThemeChoice)}
       aria-label="Colour theme"
       className={cn(
-        "inline-flex h-11 overflow-hidden rounded-ticket border-[1.5px]",
-        board ? "border-board-dash bg-board" : "border-line bg-card",
+        "inline-flex h-11 gap-1 rounded-full p-1",
+        board ? "bg-on-board/10" : "bg-sunk",
         className,
       )}
     >
@@ -32,11 +32,11 @@ export function ThemeToggle({ tone = "default", className }: { tone?: "default" 
           key={value}
           value={value}
           className={cn(
-            "inline-flex cursor-pointer items-center gap-2 px-3 font-mono text-[12px] font-semibold uppercase tracking-[0.06em]",
+            "inline-flex cursor-pointer items-center gap-2 rounded-full px-3 text-[14px] font-medium",
             "focus-visible:-outline-offset-4",
             board
-              ? "text-on-board not-first:border-l-[1.5px] not-first:border-board-dash data-[state=on]:bg-flap data-[state=on]:text-board"
-              : "text-ink not-first:border-l-[1.5px] not-first:border-rule data-[state=on]:bg-passport data-[state=on]:text-on-passport",
+              ? "text-on-board data-[state=on]:bg-on-board data-[state=on]:text-board"
+              : "text-ink data-[state=on]:bg-card data-[state=on]:font-semibold",
           )}
         >
           <Icon size={16} aria-hidden />

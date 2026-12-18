@@ -18,8 +18,8 @@ type OtpInputProps = {
 /*
  * One box per digit: 52×60 (48×56 below 720px), mono 24. Typing moves on,
  * Backspace on an empty box steps back, arrows move between boxes, and a paste
- * or the OS's one-time-code fill spreads over the boxes. Empty boxes show a
- * short dashed rule.
+ * or the OS's one-time-code fill spreads over the boxes. Boxes are quiet sunk
+ * cells (a field hairline, no ink outline); empty ones show a short rule.
  */
 export function OtpInput({ digits, onChange, invalid, describedBy, disabled, ref }: OtpInputProps) {
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
@@ -89,7 +89,7 @@ export function OtpInput({ digits, onChange, invalid, describedBy, disabled, ref
             onKeyDown={(e) => onKeyDown(i, e)}
             onFocus={(e) => e.target.select()}
             className={cn(
-              "block size-full rounded-ticket border-[1.5px] border-line bg-card p-0 text-center",
+              "block size-full rounded-field border border-line bg-card p-0 text-center",
               "font-mono text-[24px] font-semibold leading-none text-ink",
               "aria-invalid:border-2 aria-invalid:border-red disabled:bg-sunk disabled:text-muted",
             )}
@@ -97,7 +97,7 @@ export function OtpInput({ digits, onChange, invalid, describedBy, disabled, ref
           {!digit && (
             <span
               aria-hidden
-              className="pointer-events-none absolute inset-x-3.5 bottom-3 border-t-2 border-dashed border-tear"
+              className="pointer-events-none absolute inset-x-4 bottom-3.5 border-t-2 border-rule"
             />
           )}
         </span>

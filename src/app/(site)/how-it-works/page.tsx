@@ -10,7 +10,7 @@ import { buttonClasses } from "@/components/ui/variants";
 import { business, legalLinks } from "@/config/legal";
 import { supportEmail, supportPhone } from "@/config/site";
 import { getAllTrips } from "@/features/tours/api";
-import { RouteLine } from "@/features/tours/components/route-line";
+import { RouteLine, RouteSpine, RouteSpineItem } from "@/features/tours/components/route-line";
 import { isListable } from "@/features/tours/mappers";
 import { cn } from "@/lib/cn";
 import { formatINR } from "@/lib/format";
@@ -51,7 +51,7 @@ const STEPS: { kicker: string; title: string; body: string; points: string[]; no
     title: "Tick your travellers, pay once",
     body: "Sign in, tick who’s coming and pay by UPI, card or netbanking. We hold your seats for 10 minutes while you pay.",
     points: ["UPI, cards and netbanking via Razorpay", "Seats confirmed the moment you pay", "Receipt in your inbox right after"],
-    note: "90% BACK IF YOU CANCEL 30+ DAYS OUT",
+    note: "90% back if you cancel 30+ days out",
   },
   {
     kicker: "Show up",
@@ -177,7 +177,7 @@ export default async function HowItWorksPage() {
         <div className="flex min-w-0 flex-col gap-6">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <span className="type-label text-red">How it works</span>
+              <span className="type-label">How it works</span>
               <h1 className="m-0 type-h1">Pick a date. We sort the rest.</h1>
             </div>
             <p className="m-0 max-w-[52ch] type-body-l">
@@ -199,37 +199,43 @@ export default async function HowItWorksPage() {
 
       <section aria-labelledby="h-steps" className="flex flex-col gap-6">
         <SectionHeader kicker="The plan" title={<span id="h-steps">Three steps, then you go</span>} />
-        <ol className="m-0 grid list-none gap-6 p-0 md:grid-cols-3">
+        {/* Desktop: the three steps on one route, ending at the red stop. Phones: a vertical spine. */}
+        <div aria-hidden className="mt-2 hidden items-center md:flex">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="ticket-surface flex flex-col">
-              <div className="flex min-h-20 items-stretch md:min-h-24">
-                <span className="flex w-20 flex-none items-center justify-center rounded-tl-[4.5px] bg-passport text-[36px] font-extrabold leading-none text-on-passport [font-stretch:115%]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="flex flex-col justify-center gap-2 px-5 py-4">
-                  <span className="type-label text-red">{s.kicker}</span>
-                  <h3 className="m-0 type-h3">{s.title}</h3>
-                </span>
-              </div>
-              <TearLine />
-              <div className="flex flex-1 flex-col gap-4 p-5">
-                <p className="m-0 type-body">{s.body}</p>
-                <CheckList items={s.points} />
-                {s.note && (
-                  <span className="font-mono text-[12px] font-medium leading-[1.4] tracking-[0.04em] text-link">{s.note}</span>
-                )}
-              </div>
+            <span key={s.title} className="contents">
+              {i > 0 && <span className="h-1.5 flex-1 bg-ink" />}
+              {i < STEPS.length - 1 ? (
+                <span className="size-3.5 shrink-0 rounded-full bg-stock shadow-[inset_0_0_0_4px_var(--g-ink)]" />
+              ) : (
+                <span className="size-[22px] shrink-0 rounded-full bg-red" />
+              )}
+            </span>
+          ))}
+        </div>
+        <ol className="m-0 hidden list-none grid-cols-3 gap-10 p-0 md:grid">
+          {STEPS.map((s) => (
+            <li key={s.title} className="flex flex-col gap-4">
+              <StepBody step={s} />
             </li>
           ))}
         </ol>
+        <RouteSpine className="md:hidden">
+          {STEPS.map((s, i) => (
+            <RouteSpineItem key={s.title} last={i === STEPS.length - 1}>
+              <div className="flex flex-col gap-4 pb-2">
+                <StepBody step={s} />
+              </div>
+            </RouteSpineItem>
+          ))}
+        </RouteSpine>
       </section>
 
       <section aria-labelledby="h-fine" className="flex flex-col gap-6">
         <SectionHeader kicker="Good to know" title={<span id="h-fine">The fine print, in plain words</span>} />
         <div className="grid gap-6 md:grid-cols-3">
           {FINE_PRINT.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="ticket-surface flex flex-col gap-3 p-5">
-              <Icon size={24} aria-hidden className="text-link" />
+            <div key={title} className="flex flex-col gap-3 border-t border-rule pt-5">
+              <Icon size={24} aria-hidden className="text-ink" />
               <h3 className="m-0 type-h3">{title}</h3>
               <p className="m-0 text-[14px] leading-[1.45] text-muted">{body}</p>
             </div>
@@ -237,38 +243,36 @@ export default async function HowItWorksPage() {
         </div>
         <div className="ticket-surface flex flex-col md:flex-row">
           <div className="flex min-w-0 flex-1 flex-col gap-2 p-6">
-            <h3 className="m-0 text-[18px] font-bold leading-[1.3] [font-stretch:110%]">In every trip</h3>
+            <h3 className="m-0 text-[18px] font-bold leading-[1.3]">In every trip</h3>
             <IconList items={IN_EVERY_TRIP} kind="in" className="md:grid md:grid-cols-2 md:gap-x-6" />
           </div>
-          <TearLine orientation="vertical" className="hidden md:block" />
-          <TearLine className="md:hidden" />
-          <div className="flex flex-col gap-2 p-6 md:w-[340px] md:flex-none">
-            <h3 className="m-0 text-[18px] font-bold leading-[1.3] [font-stretch:110%]">Never included</h3>
+          <div className="flex flex-col gap-2 border-t border-rule p-6 md:w-[340px] md:flex-none md:border-t-0 md:border-l">
+            <h3 className="m-0 text-[18px] font-bold leading-[1.3]">Never included</h3>
             <IconList items={NEVER_INCLUDED} kind="out" />
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="h-money" className="on-board flex flex-col gap-6 rounded-ticket bg-board p-5 text-on-board md:p-8">
+      <section aria-labelledby="h-money" className="on-board flex flex-col gap-8 rounded-[20px] bg-board p-6 text-on-board md:p-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-2">
-            <span className="type-label text-flap">Payments</span>
+            <span className="type-label text-board-label">Payments</span>
             <h2 id="h-money" className="m-0 type-h2 text-on-board">
               How the money works
             </h2>
           </div>
-          <span className="font-mono text-[12px] font-medium leading-[1.4] tracking-[0.04em] text-board-label">
-            ONE PAYMENT · TAXES INCLUDED · NO BOOKING FEE
+          <span className="text-[13px] leading-[1.4] text-board-label">
+            One payment · taxes included · no booking fee
           </span>
         </div>
         <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-3">
           {MONEY.map((m) => (
-            <li key={m.step} className="flex flex-col gap-2.5 rounded-ticket border border-board-rule p-5">
+            <li key={m.step} className="flex flex-col gap-2.5 border-t border-board-rule pt-5">
               <span className="type-label text-board-label">{m.step}</span>
               <span
                 className={cn(
-                  "text-[26px] leading-[1.1] text-flap",
-                  m.mono ? "font-mono font-semibold" : "font-extrabold [font-stretch:110%]",
+                  "text-[30px] leading-[1.05] text-on-board",
+                  m.mono ? "font-mono text-[26px] font-medium" : "font-extrabold [font-stretch:72%]",
                 )}
               >
                 {m.amount}
@@ -283,29 +287,29 @@ export default async function HowItWorksPage() {
         <div className="flex flex-col gap-4">
           <SectionHeader kicker="FAQ" title={<span id="h-faq">Questions, answered</span>} />
           <p className="m-0 type-body text-muted">The things people ask us most. Still stuck? We’re a phone call away.</p>
-          <div className="flex flex-col gap-2 rounded-ticket border-2 border-dashed border-tear px-5 py-4">
+          <div className="flex flex-col gap-1 rounded-ticket bg-sunk px-5 py-4">
             <span className="type-stub text-muted">Talk to us</span>
             {supportPhone && (
               <a
                 href={supportPhone.href}
-                className="inline-flex min-h-11 items-center gap-2 font-mono text-[15px] font-semibold leading-[1.2] text-link underline"
+                className="inline-flex min-h-11 items-center gap-2 font-mono text-[15px] leading-[1.2] text-link underline underline-offset-4"
               >
                 <Phone size={18} aria-hidden /> {supportPhone.display}
               </a>
             )}
             <a
               href={`mailto:${supportEmail}`}
-              className="inline-flex min-h-11 items-center gap-2 font-mono text-[15px] font-semibold leading-[1.2] text-link underline"
+              className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold leading-[1.2] text-link underline underline-offset-4"
             >
               <Mail size={18} aria-hidden /> {supportEmail}
             </a>
           </div>
         </div>
         {/* <details> keeps every answer in the server HTML (AGENTS.md SEO rule). */}
-        <div className="border-b-2 border-dashed border-tear">
+        <div className="border-b border-rule">
           {FAQS.map((f, i) => (
-            <details key={f.q} open={i === 0} className="group border-t-2 border-dashed border-tear">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-bold leading-[1.3] [font-stretch:110%] [&::-webkit-details-marker]:hidden">
+            <details key={f.q} open={i === 0} className="group border-t border-rule">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-bold leading-[1.3] [&::-webkit-details-marker]:hidden">
                 <h3 className="m-0 [font:inherit]">{f.q}</h3>
                 <ChevronDown size={20} aria-hidden className="shrink-0 transition-transform group-open:rotate-180" />
               </summary>
@@ -315,7 +319,7 @@ export default async function HowItWorksPage() {
                   <>
                     {" "}
                     <Link href={f.link.href} className="text-link underline underline-offset-[3px] hover:text-red">
-                      {f.link.label} →
+                      {f.link.label}
                     </Link>
                   </>
                 )}
@@ -325,8 +329,8 @@ export default async function HowItWorksPage() {
         </div>
       </section>
 
-      <section aria-labelledby="h-cta" className="ticket-surface flex flex-col md:flex-row">
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 p-5 md:p-8">
+      <section aria-labelledby="h-cta" className="flex flex-col gap-6 rounded-ticket bg-sunk p-6 md:flex-row md:items-center md:p-10">
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-2">
           <h2 id="h-cta" className="m-0 type-h2">
             Seen enough? Pick a date.
           </h2>
@@ -334,9 +338,7 @@ export default async function HowItWorksPage() {
             {count} on the board{from !== null && `, from ${formatINR(from)}`}. New destinations every season.
           </p>
         </div>
-        <TearLine orientation="vertical" className="hidden md:block" />
-        <TearLine className="md:hidden" />
-        <div className="flex items-center justify-center px-4 py-5 md:px-12 md:py-8">
+        <div className="flex items-center justify-center">
           <Link href="/trips" className={buttonClasses({ variant: "secondary", className: "w-full md:w-auto" })}>
             See departures
           </Link>
@@ -355,23 +357,37 @@ function TripPass() {
   ];
   return (
     <div className="ticket-surface flex min-w-0 flex-col max-[959px]:max-w-[460px]">
-      <div className="flex items-center justify-between rounded-t-[4.5px] bg-passport px-5 py-3.5 text-on-passport">
-        <span className="font-mono text-[12px] font-semibold leading-none tracking-[0.08em]">YOUR TRIP · 3 STEPS</span>
-        <Logo tone="stock" ground="var(--g-passport)" className="w-[96px]" />
+      <div className="flex items-center justify-between px-5 pt-5">
+        <span className="type-label">Your trip · 3 steps</span>
+        <Logo className="w-[96px]" />
       </div>
-      <div className="p-5">
-        <RouteLine stops={["Pick", "Pay", "Pack", "Go"]} className="[&_span[aria-hidden]]:max-w-none" />
+      <div className="px-5 pt-6 pb-5">
+        <RouteLine stops={["Pick", "Pay", "Pack", "Go"]} />
       </div>
       <TearLine />
       <dl className="m-0 grid grid-cols-2 gap-4 px-5 pt-[18px] pb-5">
         {facts.map(([k, v]) => (
           <div key={k} className="flex flex-col gap-1.5">
             <dt className="type-stub text-muted">{k}</dt>
-            <dd className="m-0 font-mono text-[15px] font-semibold uppercase leading-[1.2]">{v}</dd>
+            <dd className="m-0 text-[16px] font-semibold leading-[1.25]">{v}</dd>
           </div>
         ))}
       </dl>
     </div>
+  );
+}
+
+function StepBody({ step: s }: { step: (typeof STEPS)[number] }) {
+  return (
+    <>
+      <span className="flex flex-col gap-2">
+        <span className="type-label">{s.kicker}</span>
+        <h3 className="m-0 type-h3">{s.title}</h3>
+      </span>
+      <p className="m-0 type-body">{s.body}</p>
+      <CheckList items={s.points} />
+      {s.note && <span className="text-[13px] leading-[1.4] text-muted">{s.note}</span>}
+    </>
   );
 }
 

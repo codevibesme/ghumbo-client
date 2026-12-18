@@ -2,7 +2,7 @@ import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** "Included" (green checks) or "Not included" (muted crosses). */
+/** "Included" (ink checks) or "Not included" (muted crosses). */
 export function InclusionList({
   title,
   kind,
@@ -24,7 +24,7 @@ export function InclusionList({
             <Icon
               size={20}
               aria-hidden
-              className={cn("mt-px", kind === "included" ? "text-green" : "text-muted")}
+              className={cn("mt-px", kind === "included" ? "text-ink" : "text-dash-muted")}
             />
             <span className="flex flex-col gap-0.5">
               <span className="text-[15px] font-semibold leading-[1.35]">{item.title}</span>

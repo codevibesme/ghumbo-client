@@ -33,8 +33,8 @@ export function NotificationsView() {
         <NotificationList list={list} variant="page" />
       </div>
 
-      <Link href="/profile#notifications" className="self-center py-3 text-[14px] font-semibold text-link">
-        Notification settings →
+      <Link href="/profile#notifications" className="self-center py-3 text-[14px] font-semibold text-link underline underline-offset-4">
+        Notification settings
       </Link>
     </>
   );

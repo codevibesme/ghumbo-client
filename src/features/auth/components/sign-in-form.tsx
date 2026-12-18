@@ -84,7 +84,7 @@ export function SignInForm({ next, error }: { next: string; error?: string }) {
   return (
     <>
       <div className="mt-6 flex flex-col gap-5">
-        <Button asChild variant="secondary" fullWidth>
+        <Button asChild variant="secondary" fullWidth className="bg-card hover:bg-sunk">
           <a
             href={GOOGLE_SIGN_IN_URL}
             onClick={(e) => {
@@ -97,10 +97,10 @@ export function SignInForm({ next, error }: { next: string; error?: string }) {
           </a>
         </Button>
 
-        <div className="flex items-center gap-3 font-mono text-[12px] font-medium leading-none tracking-[0.08em] text-muted" aria-hidden>
-          <span className="h-0 flex-1 border-t-2 border-dashed border-tear" />
-          OR
-          <span className="h-0 flex-1 border-t-2 border-dashed border-tear" />
+        <div className="flex items-center gap-3.5 text-[14px] leading-none text-muted" aria-hidden>
+          <span className="h-px flex-1 bg-rule" />
+          or
+          <span className="h-px flex-1 bg-rule" />
         </div>
 
         <form onSubmit={onSubmit} noValidate aria-label="Sign in with email" className="flex flex-col gap-4">
@@ -147,7 +147,7 @@ export function SignInForm({ next, error }: { next: string; error?: string }) {
         </form>
       </div>
 
-      <div className="mt-6 flex flex-col gap-1 border-t-2 border-dashed border-tear pt-4">
+      <div className="mt-6 flex flex-col gap-1 border-t border-rule pt-4">
         <p className="m-0 type-small text-muted [&_a]:text-link [&_a]:underline [&_a:hover]:text-red">
           By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy policy</Link>.
           Just browsing? No account needed until you book.

@@ -45,21 +45,21 @@ export function Stepper({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <span id={`${id}-label`} className="type-label text-ink">
+      <span id={`${id}-label`} className="type-label">
         {label}
       </span>
       <div
         role="group"
         aria-labelledby={`${id}-label`}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="inline-flex h-[52px] self-start overflow-hidden rounded-ticket border-[1.5px] border-line bg-card"
+        className="inline-flex h-[52px] self-start overflow-hidden rounded-full bg-passport-tint"
       >
         <button type="button" aria-label={`Remove a ${unit}`} disabled={value <= min} onClick={() => set(value - 1)} className={btn}>
           <Minus size={20} aria-hidden />
         </button>
         <output
           aria-live="polite"
-          className="flex w-14 items-center justify-center border-x-[1.5px] border-rule font-mono text-[20px] font-semibold leading-none"
+          className="flex w-14 items-center justify-center font-sans text-[20px] font-bold leading-none"
         >
           {value}
         </output>

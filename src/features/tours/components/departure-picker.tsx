@@ -14,13 +14,13 @@ import {
 import { startYear } from "@/features/tours/mappers";
 import type { Departure } from "@/features/tours/types";
 import { cn } from "@/lib/cn";
-import { FEW_SEATS, formatINR, formatTicketDate, pad2, seatCaption } from "@/lib/format";
+import { FEW_SEATS, formatINR, formatTicketDate, seatCaption } from "@/lib/format";
 import { GroupPass } from "./group-pass";
 
 /*
- * Each square is one seat, shown only when few are left (≤ 6): open = seat amber,
- * taken = tear-line grey. The caption repeats the count as text, so the
- * squares themselves are aria-hidden.
+ * Each square is one seat, shown only when few are left (≤ 6): open = ink,
+ * taken = hairline grey. The caption repeats the count as text (red: it's the
+ * hurry), so the squares themselves are aria-hidden.
  */
 
 export function SeatSquares({ left, total, className }: { left: number; total: number; className?: string }) {
@@ -34,7 +34,7 @@ export function SeatSquares({ left, total, className }: { left: number; total: n
           key={i}
           className={cn(
             "h-3.5 w-2.5 rounded-[3px_3px_1px_1px]",
-            i < taken ? "bg-tear" : "bg-seat-amber",
+            i < taken ? "bg-tear" : "bg-ink",
           )}
         />
       ))}
@@ -46,8 +46,8 @@ export function SeatCaption({ left }: { left: number; total?: number }) {
   return (
     <span
       className={cn(
-        "font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.04em]",
-        left <= FEW_SEATS ? "text-amber" : "text-green",
+        "text-[14px] font-semibold leading-none",
+        left <= FEW_SEATS ? "text-red" : "text-muted",
       )}
     >
       {seatCaption(left)}
@@ -56,7 +56,7 @@ export function SeatCaption({ left }: { left: number; total?: number }) {
 }
 
 /**
- * Departure rows as one radiogroup. Selected = 2.5px passport.
+ * Departure rows as one radiogroup: white rows without outlines; selected = 2.5px ink.
  * Desktop: dot · dates · seats · price · peak. Phone: seats wrap to a 2nd row.
  */
 export function DeparturePicker({
@@ -76,6 +76,7 @@ export function DeparturePicker({
             aria-label={`${d.start} to ${d.end}, ${formatINR(d.price)} per person, ${seatCaption(d.seatsLeft)}${d.peak ? ", peak" : ""}`}
             className={cn(
               radioCardClasses,
+              "border-transparent hover:bg-stock/40",
               "grid grid-cols-[20px_minmax(0,1fr)_auto_auto] items-center gap-3 px-4 py-3.5",
               "data-[state=checked]:px-[15px] data-[state=checked]:py-[13px]",
               "md:grid-cols-[20px_150px_minmax(0,1fr)_120px_64px] md:gap-[18px] md:px-[18px]",
@@ -84,18 +85,20 @@ export function DeparturePicker({
           >
             <RadioDot />
             <span className="flex flex-col gap-1.5">
-              <span className="font-mono text-[16px] font-semibold leading-none md:text-[18px]">{d.start}</span>
-              <span className="whitespace-nowrap font-mono text-[12px] leading-none text-muted">→ {d.end}</span>
+              <span className="font-mono text-[16px] font-medium leading-none md:text-[18px]">{d.start}</span>
+              <span className="whitespace-nowrap text-[13px] leading-none text-muted">
+                Back <span className="ml-0.5 font-mono">{d.end}</span>
+              </span>
             </span>
             <span className="col-[2/-1] row-2 flex flex-col gap-1.5 md:col-auto md:row-auto">
               <SeatSquares left={d.seatsLeft} total={d.totalSeats} />
               <SeatCaption left={d.seatsLeft} total={d.totalSeats} />
             </span>
             <span className="col-4 row-1 flex flex-col items-end gap-1 md:col-auto md:row-auto md:items-start">
-              <span className="text-[22px] font-extrabold leading-none tracking-[-0.02em] [font-stretch:115%] md:text-[26px]">
+              <span className="text-[22px] font-extrabold leading-none tracking-[-0.02em] md:text-[26px]">
                 {formatINR(d.price)}
               </span>
-              <span className="font-mono text-[12px] leading-none text-muted">PER PERSON</span>
+              <span className="text-[13px] leading-none text-muted">per person</span>
             </span>
             <span className="col-3 row-1 justify-self-end md:col-auto md:row-auto">
               {d.peak && <Badge tone="peak">Peak</Badge>}
@@ -190,7 +193,7 @@ export function PeakNote() {
   );
 }
 
-/** "FRI 13 NOV" for itinerary day `day` (1-based) of the picked departure; follows the picker. */
+/** "Fri 13 Nov" for itinerary day `day` (1-based) of the picked departure; follows the picker. */
 export function SelectedDayDate({ day }: { day: number }) {
   const { selected } = useDepartureSelection();
   if (!selected.startDate) return null;
@@ -212,7 +215,7 @@ export function SelectedFares({ className }: { className?: string }) {
       <div className="flex items-center justify-between gap-2 pb-3">
         <span className="flex flex-col gap-1.5">
           <span className="type-stub text-muted">Fares for</span>
-          <span className="whitespace-nowrap font-mono text-[15px] font-semibold leading-[1.2]">
+          <span className="whitespace-nowrap font-mono text-[15px] font-medium leading-[1.2]">
             {selected.start} {startYear(selected)}
           </span>
         </span>
@@ -221,9 +224,9 @@ export function SelectedFares({ className }: { className?: string }) {
           {selected.peak && <Badge tone="peak">Peak</Badge>}
         </span>
       </div>
-      <div className="flex items-baseline justify-between gap-3 border-t-[1.5px] border-rule py-3">
+      <div className="flex items-baseline justify-between gap-3 border-t border-rule py-3">
         <span className="text-[15px] leading-[1.3]">Adult, twin sharing</span>
-        <span className="font-mono text-[16px] font-semibold leading-none">{formatINR(selected.price)}</span>
+        <span className="text-[20px] font-extrabold leading-none tracking-[-0.02em]">{formatINR(selected.price)}</span>
       </div>
     </div>
   );
@@ -234,7 +237,7 @@ export function SelectedStickyBar() {
   const left = selected.seatsLeft;
   return (
     <StickyActionBar
-      meta={`${selected.start} · ${left <= FEW_SEATS ? `${pad2(left)} LEFT` : "SEATS OPEN"}`}
+      meta={`${selected.start} · ${left <= FEW_SEATS ? `Only ${left} left` : "Seats open"}`}
       price={formatINR(selected.price)}
       href={bookHref}
     />

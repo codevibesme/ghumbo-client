@@ -156,7 +156,7 @@ export default async function Home() {
                   facts={placeFacts(destination.bestTime, range, hubsLabel(destinationHubs(placeTrips), 3))}
                   priceLabel={`${stats.count} ${tripWord} · from, per person`}
                   price={stats.priceFrom !== null ? formatINR(stats.priceFrom) : "Dates soon"}
-                  cta={`See ${destination.name} trips →`}
+                  cta={`See ${destination.name} trips`}
                 />
               );
             })}

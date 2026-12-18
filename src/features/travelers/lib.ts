@@ -15,17 +15,17 @@ export function ageOn(dateOfBirth: string, on: string) {
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
 
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Checkout row: "Female · 26" (age on `today`, YYYY-MM-DD). */
 export function travelerShortMeta(t: Pick<Traveler, "gender" | "dateOfBirth">, today: string) {
   return `${GENDER_LABEL[t.gender]} · ${ageOn(t.dateOfBirth, today)}`;
 }
 
-/** "FEMALE · BORN 14 FEB 2000". */
+/** "Female · born 14 Feb 2000". */
 export function travelerMeta(t: Pick<Traveler, "gender" | "dateOfBirth">) {
   const [y, m, d] = t.dateOfBirth.slice(0, 10).split("-");
-  return `${GENDER_LABEL[t.gender].toUpperCase()} · BORN ${d} ${MONTHS[Number(m) - 1]} ${y}`;
+  return `${GENDER_LABEL[t.gender]} · born ${d} ${MONTHS[Number(m) - 1]} ${y}`;
 }
 
 /** The saved traveller who is the account holder, matched on name. */
