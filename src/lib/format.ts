@@ -1,7 +1,7 @@
 /**
  * Copy rules from the Ticket system (B · Colour, type, parts → Badges):
  *   badges: seats ≥ 7 → "14 seats left", 2–6 → "Only 4 left", 1 → "Last seat", 0 → "Sold out"
- *   captions beside seat squares → "14 SEATS LEFT" / "ONLY 4 LEFT. MOVE FAST."
+ *   captions beside seat squares → "Seats open" / "Only 4 left. Move fast."
  *   sticky-bar meta keeps the two-digit form: "04 LEFT" / "14 OPEN".
  */
 
@@ -45,10 +45,10 @@ export function formatINR(amount: number) {
   return `₹${inr.format(amount)}`;
 }
 
-const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** Date → "FRI 13 NOV" (or "FRI 13 NOV 2026" with year). Uses the date's UTC parts. */
+/** Date → "Fri 13 Nov" (or "Fri 13 Nov 2026" with year). Uses the date's UTC parts. */
 export function formatTicketDate(date: Date | string, { year = false } = {}) {
   const d = typeof date === "string" ? new Date(date) : date;
   const base = `${WEEKDAYS[d.getUTCDay()]} ${pad2(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]}`;

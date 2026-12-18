@@ -37,8 +37,8 @@ function navKeyFor(pathname: string): NavKey | undefined {
 }
 
 const navLink =
-  "py-4 font-mono text-[13px] font-medium uppercase leading-none tracking-[0.06em] text-ink no-underline hover:text-red";
-const currentLink = "shadow-[inset_0_-2px_0_var(--g-red)]";
+  "py-4 font-sans text-[15px] font-medium leading-none text-ink no-underline hover:text-red";
+const currentLink = "font-semibold shadow-[inset_0_-2px_0_var(--g-ink)]";
 
 /*
  * usePathname() is request data on dynamic routes ([slug] app shells), so it
@@ -72,9 +72,9 @@ function HeaderBar({ current, user: userOverride, minimal }: SiteHeaderProps) {
 
   return (
     <header className="page-container">
-      <div className="flex h-16 items-center gap-2 border-b-2 border-dashed border-tear md:h-20 md:gap-10">
+      <div className="flex h-16 items-center gap-2 md:h-20 md:gap-10">
         <Link href="/" aria-label="Ghumbo home" className="mr-auto inline-flex shrink-0 md:mr-0">
-          <Logo className="w-32 md:w-40" />
+          <Logo className="w-[124px] md:w-[150px]" />
         </Link>
 
         {!minimal && (
@@ -131,7 +131,7 @@ function Avatar({ user }: { user: HeaderUser }) {
     <Link
       href="/profile"
       aria-label={`Account: ${user.name}`}
-      className="relative inline-flex size-11 items-center justify-center overflow-hidden rounded-full bg-passport font-mono text-[14px] font-semibold leading-none tracking-[0.04em] text-on-passport no-underline"
+      className="relative inline-flex size-11 items-center justify-center overflow-hidden rounded-full bg-passport font-sans text-[14px] font-semibold leading-none text-on-passport no-underline"
     >
       {user.photo ? (
         <Image src={user.photo} alt="" fill sizes="44px" className="object-cover" />
@@ -143,11 +143,11 @@ function Avatar({ user }: { user: HeaderUser }) {
 }
 
 const iconButton =
-  "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-ticket border-[1.5px] border-line bg-card text-ink";
+  "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-passport-tint text-ink";
 
 /*
  * Not drawn on the canvas yet: a full-screen sheet built from the same parts
- * (header row, h4 links on tear lines, primary/secondary buttons).
+ * (header row, condensed links on hairlines, primary/secondary buttons).
  */
 function MobileMenu({ current, user }: Pick<SiteHeaderProps, "current" | "user">) {
   const [open, setOpen] = useState(false);
@@ -164,9 +164,9 @@ function MobileMenu({ current, user }: Pick<SiteHeaderProps, "current" | "user">
           className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-stock text-ink md:hidden"
         >
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
-          <div className="flex h-16 shrink-0 items-center gap-2 border-b-2 border-dashed border-tear px-4">
+          <div className="flex h-16 shrink-0 items-center gap-2 px-4">
             <Link href="/" aria-label="Ghumbo home" className="mr-auto inline-flex" onClick={() => setOpen(false)}>
-              <Logo className="w-32" />
+              <Logo className="w-[124px]" />
             </Link>
             <Dialog.Close className={iconButton} aria-label="Close menu">
               <X size={20} aria-hidden />
@@ -180,7 +180,7 @@ function MobileMenu({ current, user }: Pick<SiteHeaderProps, "current" | "user">
                 onClick={() => setOpen(false)}
                 aria-current={current === item.key ? "page" : undefined}
                 className={cn(
-                  "flex min-h-16 items-center border-b-2 border-dashed border-tear type-h3 text-ink no-underline",
+                  "flex min-h-16 items-center border-b border-rule type-h2 text-ink no-underline",
                   current === item.key && "text-red",
                 )}
               >

@@ -3,7 +3,6 @@ import { ogBase } from "@/config/seo";
 import { cacheLife } from "next/cache";
 import Image from "next/image";
 import { SectionHeader } from "@/components/ui/section-header";
-import { RoundStamp } from "@/components/ui/stamp";
 import { TextLink } from "@/components/ui/text-link";
 import { getCountries, getDestinations } from "@/features/destinations/api";
 import { DestinationTicket } from "@/features/destinations/components/destination-card";
@@ -23,6 +22,7 @@ import { TourCard, TourCompactCard } from "@/features/tours/components/tour-card
 import { isListable, monthLabel, toTourSummaries, toUpcomingBoardRow, vibeOptions } from "@/features/tours/mappers";
 import { formatINR, formatTicketDate } from "@/lib/format";
 import { BookingSteps, HeroSearch, WhyGhumbo } from "./_components/home-parts";
+import { RouteSteps } from "@/features/tours/components/route-line";
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: ogBase("/") };
 
@@ -58,21 +58,19 @@ export default async function Home() {
 
   return (
     <main className="flex-1">
-      <section className="page-container flex flex-wrap items-center gap-12 pt-12 pb-10">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col">
-          <span className="type-label text-red">Just show up{priceFrom !== null && ` · from ${formatINR(priceFrom)}`}</span>
-          <h1 className="m-0 mt-2 flex flex-col gap-3">
-            <span className="text-[clamp(44px,6.4vw,88px)] font-extrabold leading-[0.95] tracking-[-0.03em] [font-stretch:125%]">
-              Travel more. Plan less.
-            </span>
-            <span className="text-[clamp(28px,3vw,40px)] font-extrabold leading-[1.05] tracking-[-0.02em] [font-stretch:125%]">
-              Pick a trip. Pack a bag. We’ll handle the rest.
-            </span>
+      <section className="page-container flex flex-wrap items-stretch gap-10 pt-8 pb-10 md:gap-12 md:pt-10">
+        <div className="flex min-w-0 flex-[2.2_1_560px] flex-col justify-between gap-8 md:gap-10">
+          <h1 className="m-0 text-[clamp(72px,10.4vw,150px)] font-extrabold leading-[0.86] tracking-[-0.02em] [font-stretch:68%]">
+            Travel more.
+            <br />
+            Plan less.
           </h1>
-          <p className="m-0 mt-4 max-w-[52ch] type-body-l">
-            Fully planned trips across India, on fixed dates. Stays, transfers, permits and the 4 am alarm, all sorted.
-          </p>
-          <div className="mt-6">
+          <div className="flex flex-col gap-7">
+            <RouteSteps steps={["Pick a trip.", "Pack a bag.", "We’ll handle the rest."]} />
+            <p className="m-0 max-w-[52ch] type-body-l text-[#2c3542]">
+              Fully planned trips across India, on fixed dates. Stays, transfers, permits and the 4 am alarm, all sorted.
+              {priceFrom !== null && ` Trips from ${formatINR(priceFrom)}.`}
+            </p>
             <HeroSearch
               destinations={places.map((p) => ({ value: p.destination.slug, label: p.destination.name }))}
               months={months}
@@ -81,28 +79,22 @@ export default async function Home() {
           </div>
         </div>
         {heroTrip && (
-          <figure className="m-0 min-w-0 max-w-[420px] flex-[1_1_320px] ticket-surface p-3">
-            <div className="relative h-[380px] overflow-hidden rounded-[4px]">
+          <figure className="m-0 flex min-w-0 flex-[1_1_320px] flex-col gap-3">
+            <div className="relative h-[420px] overflow-hidden rounded-ticket md:h-[560px]">
               <Image
                 src={heroTrip.asset.url}
                 alt={heroTrip.asset.label ?? heroTrip.name}
                 fill
                 priority
-                sizes="420px"
+                sizes="(min-width: 720px) 420px, 100vw"
                 className="object-cover"
               />
-              <span className="absolute right-6 bottom-6">
-                <RoundStamp
-                  tone="red"
-                  top={pick ? "Ghumbo pick" : "Next out"}
-                  middle={formatTicketDate(heroTrip.nextDeparture.startDate).slice(4)}
-                  bottom={heroTrip.destination?.name}
-                />
-              </span>
             </div>
-            <figcaption className="flex justify-between gap-2 pt-3 type-label text-ink">
+            <figcaption className="flex justify-between gap-3 type-small text-muted">
               <span>{heroTrip.asset.label ?? heroTrip.name}</span>
-              <span>{formatTicketDate(heroTrip.nextDeparture.startDate)}</span>
+              <span>
+                {pick ? "Ghumbo pick" : "Next out"} · <span className="font-mono">{formatTicketDate(heroTrip.nextDeparture.startDate)}</span>
+              </span>
             </figcaption>
           </figure>
         )}
@@ -114,11 +106,11 @@ export default async function Home() {
             title="Leaving soon"
             action={
               <TextLink href="/trips" tone="board">
-                All trips →
+                All trips
               </TextLink>
             }
             rows={boardRows}
-            footnote="PER PERSON, TWIN SHARING · TAXES INCLUDED · SEATS UPDATE LIVE"
+            footnote="Per person, twin sharing · taxes included · seats update live"
           />
         </section>
       )}
@@ -128,7 +120,7 @@ export default async function Home() {
           <SectionHeader
             kicker="Fully planned trips"
             title={<span id="trips-h">Pick a trip</span>}
-            action={<TextLink href="/trips">All trips →</TextLink>}
+            action={<TextLink href="/trips">All trips</TextLink>}
           />
           {/* Desktop: six grid cards. Phones: the first four as compact cards, as on the canvas. */}
           <div className="hidden grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6 md:grid">
@@ -146,7 +138,7 @@ export default async function Home() {
 
       {places.length > 0 && (
         <section className="page-container flex flex-col gap-6 py-7 md:py-10">
-          <SectionHeader kicker="Destinations" title="Where we go" action={<TextLink href="/destinations">All destinations →</TextLink>} />
+          <SectionHeader kicker="Destinations" title="Where we go" action={<TextLink href="/destinations">All destinations</TextLink>} />
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6">
             {places.map(({ destination, trips: placeTrips }) => {
               const stats = tripStats(placeTrips);

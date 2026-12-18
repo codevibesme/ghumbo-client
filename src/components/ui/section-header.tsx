@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-/** Stamp-red mono eyebrow above headings: "LEAVING SOON". */
+/** Quiet sentence-case eyebrow above headings (never caps, never red). */
 export function Kicker({ className, ...props }: ComponentProps<"span">) {
-  return <span className={cn("type-label text-red", className)} {...props} />;
+  return <span className={cn("type-label", className)} {...props} />;
 }
 
 /** Kicker + h2 + optional tertiary link aligned to the baseline. */
@@ -21,7 +21,7 @@ export function SectionHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-end justify-between gap-4", className)}>
+    <div className={cn("flex flex-wrap items-end justify-between gap-x-6 gap-y-3", className)}>
       <div className="flex flex-col gap-2">
         {kicker && <Kicker>{kicker}</Kicker>}
         <Heading className="m-0 type-h2 text-ink">{title}</Heading>

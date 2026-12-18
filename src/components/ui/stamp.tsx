@@ -2,11 +2,10 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /*
- * Stamps are rotated and reserved for ONE moment per view.
- * S: 13px mono, 2.5px border, −6°, in-card status.
- * M: 24px Archivo 800, 3.5px border, −10°, hero moments (e.g. sold-out photo).
- * L: 136px round with a double ring, −10° ("Request sent" confirmation).
- * Red = PEAK, SOLD OUT, errors. Status stamps use their status colour.
+ * Push reskin: stamps are retired as rubber stamps. The component stays as a flat
+ * label on a light backing (no rotation, no border, sentence case) so callers keep
+ * working: S for in-card status, M for hero moments (e.g. sold out on a photo).
+ * Red = sold out, errors. Others use their status colour.
  */
 
 const tones = {
@@ -32,10 +31,10 @@ export function Stamp({
   return (
     <span
       className={cn(
-        "inline-block shrink-0 whitespace-nowrap rounded-ticket bg-stamp-backing text-center uppercase",
+        "inline-block shrink-0 whitespace-nowrap rounded-full bg-stamp-backing text-center",
         size === "s"
-          ? "-rotate-6 border-[2.5px] px-2.5 py-[7px] font-mono text-[13px] font-semibold leading-[1.15] tracking-[0.06em]"
-          : "-rotate-10 border-[3.5px] px-4 py-2.5 font-sans text-[24px] font-extrabold leading-[1.15] [font-stretch:120%]",
+          ? "px-3 py-1.5 font-sans text-[14px] font-semibold leading-[1.15]"
+          : "px-5 py-2.5 font-sans text-[26px] font-extrabold leading-none [font-stretch:68%]",
         tones[tone],
         className,
       )}
@@ -62,18 +61,18 @@ export function RoundStamp({
   return (
     <span
       className={cn(
-        "inline-flex size-[136px] shrink-0 -rotate-10 flex-col items-center justify-center gap-1 rounded-full",
-        "border-[3px] bg-stamp-backing text-center uppercase outline-[1.5px] -outline-offset-[9px] outline-current outline-solid",
+        "inline-flex size-[136px] shrink-0 flex-col items-center justify-center gap-1 rounded-full",
+        "bg-sunk text-center",
         tones[tone],
         className,
       )}
     >
-      <span className="font-mono text-[11px] font-semibold leading-none tracking-[0.08em]">{top}</span>
-      <span className="whitespace-nowrap font-sans text-[22px] font-extrabold leading-none [font-stretch:105%]">
+      <span className="font-sans text-[12px] font-semibold leading-none">{top}</span>
+      <span className="whitespace-nowrap font-sans text-[26px] font-extrabold leading-none [font-stretch:68%]">
         {middle}
       </span>
       {bottom && (
-        <span className="font-mono text-[11px] font-semibold leading-none tracking-[0.08em]">{bottom}</span>
+        <span className="font-sans text-[12px] font-semibold leading-none">{bottom}</span>
       )}
     </span>
   );

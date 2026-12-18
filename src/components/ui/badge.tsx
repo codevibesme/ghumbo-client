@@ -3,28 +3,30 @@ import { cn } from "@/lib/cn";
 import { type SeatState, seatLabel, seatState } from "@/lib/format";
 
 /*
- * Badges are flat (never rotated), 24px tall, Plex Mono 600 12px caps, 4px radius.
+ * Status is plain text with a small dot (push reskin): no tinted pills, no caps.
+ * Red only for urgency (last seat) and errors. Seat counts show only at FEW_SEATS
+ * or fewer; above that SeatBadge renders nothing.
  */
 
 const tones = {
-  /** Seats ≥ 7, Booked, Live destination */
-  open: "bg-green-tint text-green",
+  /** Booked, Live destination */
+  open: "text-green before:bg-green",
   /** Seats 2–6, Confirming */
-  few: "bg-amber-tint text-amber",
+  few: "text-red before:bg-red",
   /** One seat left */
-  last: "bg-red-fill text-on-red",
+  last: "text-red before:bg-red",
   /** Sold out, Closed */
-  muted: "bg-rule text-muted",
+  muted: "text-muted before:bg-dash-muted",
   /** Peak dates */
-  peak: "bg-card text-red border-[1.5px] border-red",
+  peak: "text-red before:bg-red",
   /** Ghumbo pick */
-  pick: "bg-passport text-on-passport",
+  pick: "text-ink before:bg-ink",
   /** Opening 2027, We called you */
-  outline: "bg-card text-ink border-[1.5px] border-line",
+  outline: "text-ink before:bg-ink",
   /** Request received, Add-on */
-  tint: "bg-passport-tint text-link",
+  tint: "text-ink before:bg-dash-muted",
   /** Pay direct (meals you buy yourself) */
-  dashed: "bg-card text-muted border-[1.5px] border-dashed border-dash-muted",
+  dashed: "text-muted before:hidden",
 } as const;
 
 export type BadgeTone = keyof typeof tones;
@@ -35,8 +37,9 @@ export function Badge({ tone = "outline", className, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 w-fit shrink-0 items-center whitespace-nowrap rounded-chip px-2",
-        "font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.04em]",
+        "inline-flex h-6 w-fit shrink-0 items-center gap-1.5 whitespace-nowrap",
+        "font-sans text-[14px] font-semibold leading-none",
+        "before:size-1.5 before:shrink-0 before:rounded-full before:content-['']",
         tones[tone],
         className,
       )}
@@ -52,8 +55,9 @@ const seatTone: Record<SeatState, BadgeTone> = {
   soldOut: "muted",
 };
 
-/** "14 OPEN" / "04 LEFT" / "LAST SEAT" / "SOLD OUT" from a seats-left count. */
+/** "Only 4 left" / "Last seat" / "Sold out"; nothing while seats are plentiful. */
 export function SeatBadge({ left, className }: { left: number; className?: string }) {
+  if (seatState(left) === "open") return null;
   return (
     <Badge tone={seatTone[seatState(left)]} className={className}>
       {seatLabel(left)}
