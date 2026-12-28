@@ -33,8 +33,6 @@ const shift = (iso: string, days: number) => new Date(Date.parse(iso.slice(0, 10
 const card = "rounded-ticket bg-card";
 const cardTitle = "m-0 type-h3";
 
-/** "DEPARTS IN 118 DAYS" / "11 OCT" from the shared helpers, in sentence / title case. */
-
 /**
  * T13 · a paid booking: the boarding pass (dates, coordinator), travellers and
  * payment side by side, the countdown, and what cancelling today gives back.
@@ -79,55 +77,7 @@ export function ConfirmedBooking({
 
   return (
     <>
-      <section aria-labelledby="trip-h" className={card}>
-        <div className="flex flex-col gap-5 p-5 md:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[14px] text-muted">
-            <span>
-              Your pass · <span className="font-mono">{b.code}</span>
-            </span>
-            {!ended && <span className="font-medium text-ink">{departsIn(b.startDate, today)}</span>}
-          </div>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="flex min-w-0 flex-col gap-3">
-              <Badge tone={ended ? "muted" : "open"}>{ended ? "Travelled" : "Confirmed · paid in full"}</Badge>
-              <h1 id="trip-h" className="m-0 type-h1">
-                {b.tripName}
-              </h1>
-            </div>
-            <Link href={`/trips/${b.tripSlug}`} className="py-3.5 text-[15px] font-semibold leading-none text-link underline underline-offset-4">
-              Day-by-day plan
-            </Link>
-          </div>
-          <StationRoute
-            tone={ended ? "muted" : "ink"}
-            from={
-              <span className="flex flex-col gap-0.5">
-                <span className="type-stub text-muted">Depart</span>
-                <span className="font-mono text-[18px] font-medium leading-[1.2]">
-                  {formatTicketDate(b.startDate, { year: b.startDate.slice(0, 4) !== today.slice(0, 4) })}
-                </span>
-              </span>
-            }
-            to={
-              <span className="flex flex-col gap-0.5">
-                <span className="type-stub text-muted">Return</span>
-                <span className="font-mono text-[18px] font-medium leading-[1.2]">
-                  {formatTicketDate(b.endDate, { year: b.endDate.slice(0, 4) !== today.slice(0, 4) })}
-                </span>
-              </span>
-            }
-          />
-        </div>
-        <TearLine />
-        <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-5 p-5 md:grid-cols-2 md:px-7">
-          <Fact label="Destination">
-            <span className="text-[15px] font-semibold leading-[1.35]">{b.destinationName}</span>
-          </Fact>
-          <Fact label="Coordinator">
-            <span className="text-[15px] font-semibold leading-[1.35]">{coordinatorNote(pack, eve, today)}</span>
-          </Fact>
-        </dl>
-      </section>
+      <PassCard booking={b} today={today} ended={ended} coordinator={coordinatorNote(pack, eve, today)} />
 
       <div className="grid items-start gap-6 md:grid-cols-2">
         <section aria-labelledby="who-h" className={cn(card, "flex flex-col gap-3 p-6")}>
@@ -150,87 +100,168 @@ export function ConfirmedBooking({
           </p>
         </section>
 
-        <section aria-labelledby="paid-h" className={cn(card, "flex flex-col gap-3 p-6")}>
-          <h2 id="paid-h" className={cardTitle}>
-            Payment
-          </h2>
-          <div className="flex justify-between gap-3 text-[15px] leading-[1.3]">
-            <span>
-              {money(perPerson(b), b.currency)} × {travellersWord(b.travelerCount)}
-            </span>
-            <span className="font-mono">{amountLabel(b)}</span>
-          </div>
-          <div className="flex justify-between gap-3 text-[15px] leading-[1.3] text-muted">
-            <span>Taxes</span>
-            <span>Included</span>
-          </div>
-          <div className="flex items-baseline justify-between gap-3 border-t border-rule pt-3">
-            <span className="text-[17px] font-extrabold leading-none">Paid</span>
-            <span className="text-[26px] font-extrabold leading-none">{amountLabel(b)}</span>
-          </div>
-          {(b.paymentMethod || b.paymentReferenceId) && (
-            <span className="text-[13px] leading-normal text-muted">
-              {/* "UPI · ref pay_…": Razorpay ids are case-sensitive, so they stay as sent. */}
-              {paymentMethodLabel(b.paymentMethod)}
-              {b.paymentMethod && b.paymentReferenceId && " · "}
-              {b.paymentReferenceId && (
-                <>
-                  Ref <span className="font-mono">{b.paymentReferenceId}</span>
-                </>
-              )}
-            </span>
-          )}
-        </section>
+        <PaymentCard booking={b} />
       </div>
 
-      {!ended && (
-        <section aria-labelledby="when-h" className={cn(card, "flex flex-col gap-4 p-6")}>
-          <h2 id="when-h" className={cardTitle}>
-            Countdown
-          </h2>
-          {/* A route: done stops are filled ink, the trip itself is the red stop at the end. */}
-          <ol className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 md:grid-cols-4 md:gap-x-0">
-            {countdown.map((c, i) => {
-              const last = i === countdown.length - 1;
-              return (
-                <li key={c.what} className="flex flex-col gap-2.5">
-                  <span aria-hidden className="flex items-center">
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full",
-                        last ? "size-3.5 bg-red" : "size-2.5",
-                        !last && (c.done ? "bg-ink" : "bg-card shadow-[inset_0_0_0_3px_var(--g-ink)]"),
-                      )}
-                    />
-                    {!last && <span className={cn("h-[3px] flex-1", c.done ? "bg-ink" : "bg-rule")} />}
-                  </span>
-                  <span className="pr-3 text-[13px] leading-none text-muted">
-                    {c.when}
-                    {c.done ? " · done" : ""}
-                  </span>
-                  <span className="pr-3 text-[16px] font-bold leading-[1.25]">{c.what}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
+      {!ended && <Countdown stops={countdown} />}
 
       {/* Cancelling stops once the trip starts (the backend refuses from the start date). */}
       {b.startDate.slice(0, 10) > today && (
         <PlansChanged booking={b} refund={refund} today={today} onCancelled={onCancelled} />
       )}
 
-      <p className="m-0 text-[14px] leading-normal text-muted">
-        Questions?{" "}
-        {supportPhone && (
-          <>
-            Call <a href={supportPhone.href}>{supportPhone.display}</a> or write
-          </>
-        )}
-        {!supportPhone && "Write"} to <a href={`mailto:${supportEmail}`}>{supportEmail}</a> and quote {b.code}.
-      </p>
+      <Questions code={b.code} />
     </>
+  );
+}
+
+/** The pass: code, status, trip name and the depart → return route. */
+function PassCard({
+  booking: b,
+  today,
+  ended,
+  coordinator,
+}: {
+  booking: UserBooking;
+  today: string;
+  ended: boolean;
+  coordinator: string;
+}) {
+  return (
+    <section aria-labelledby="trip-h" className={card}>
+      <div className="flex flex-col gap-5 p-5 md:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[14px] text-muted">
+          <span>
+            Your pass · <span className="font-mono">{b.code}</span>
+          </span>
+          {!ended && <span className="font-medium text-ink">{departsIn(b.startDate, today)}</span>}
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-3">
+            <Badge tone={ended ? "muted" : "open"}>{ended ? "Travelled" : "Confirmed · paid in full"}</Badge>
+            <h1 id="trip-h" className="m-0 type-h1">
+              {b.tripName}
+            </h1>
+          </div>
+          <Link href={`/trips/${b.tripSlug}`} className="py-3.5 text-[15px] font-semibold leading-none text-link underline underline-offset-4">
+            Day-by-day plan
+          </Link>
+        </div>
+        <StationRoute
+          tone={ended ? "muted" : "ink"}
+          from={
+            <span className="flex flex-col gap-0.5">
+              <span className="type-stub text-muted">Depart</span>
+              <span className="font-mono text-[18px] font-medium leading-[1.2]">
+                {formatTicketDate(b.startDate, { year: b.startDate.slice(0, 4) !== today.slice(0, 4) })}
+              </span>
+            </span>
+          }
+          to={
+            <span className="flex flex-col gap-0.5">
+              <span className="type-stub text-muted">Return</span>
+              <span className="font-mono text-[18px] font-medium leading-[1.2]">
+                {formatTicketDate(b.endDate, { year: b.endDate.slice(0, 4) !== today.slice(0, 4) })}
+              </span>
+            </span>
+          }
+        />
+      </div>
+      <TearLine />
+      <dl className="m-0 grid grid-cols-1 gap-x-6 gap-y-5 p-5 md:grid-cols-2 md:px-7">
+        <Fact label="Destination">
+          <span className="text-[15px] font-semibold leading-[1.35]">{b.destinationName}</span>
+        </Fact>
+        <Fact label="Coordinator">
+          <span className="text-[15px] font-semibold leading-[1.35]">{coordinator}</span>
+        </Fact>
+      </dl>
+    </section>
+  );
+}
+
+function PaymentCard({ booking: b }: { booking: UserBooking }) {
+  return (
+    <section aria-labelledby="paid-h" className={cn(card, "flex flex-col gap-3 p-6")}>
+      <h2 id="paid-h" className={cardTitle}>
+        Payment
+      </h2>
+      <div className="flex justify-between gap-3 text-[15px] leading-[1.3]">
+        <span>
+          {money(perPerson(b), b.currency)} × {travellersWord(b.travelerCount)}
+        </span>
+        <span className="font-mono">{amountLabel(b)}</span>
+      </div>
+      <div className="flex justify-between gap-3 text-[15px] leading-[1.3] text-muted">
+        <span>Taxes</span>
+        <span>Included</span>
+      </div>
+      <div className="flex items-baseline justify-between gap-3 border-t border-rule pt-3">
+        <span className="text-[17px] font-extrabold leading-none">Paid</span>
+        <span className="text-[26px] font-extrabold leading-none">{amountLabel(b)}</span>
+      </div>
+      {(b.paymentMethod || b.paymentReferenceId) && (
+        <span className="text-[13px] leading-normal text-muted">
+          {/* "UPI · ref pay_…": Razorpay ids are case-sensitive, so they stay as sent. */}
+          {paymentMethodLabel(b.paymentMethod)}
+          {b.paymentMethod && b.paymentReferenceId && " · "}
+          {b.paymentReferenceId && (
+            <>
+              Ref <span className="font-mono">{b.paymentReferenceId}</span>
+            </>
+          )}
+        </span>
+      )}
+    </section>
+  );
+}
+
+/** A route: done stops are filled ink, the trip itself is the red stop at the end. */
+function Countdown({ stops }: { stops: { when: string; what: string; done: boolean }[] }) {
+  return (
+    <section aria-labelledby="when-h" className={cn(card, "flex flex-col gap-4 p-6")}>
+      <h2 id="when-h" className={cardTitle}>
+        Countdown
+      </h2>
+      <ol className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 md:grid-cols-4 md:gap-x-0">
+        {stops.map((c, i) => {
+          const last = i === stops.length - 1;
+          return (
+            <li key={c.what} className="flex flex-col gap-2.5">
+              <span aria-hidden className="flex items-center">
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full",
+                    last ? "size-3.5 bg-red" : "size-2.5",
+                    !last && (c.done ? "bg-ink" : "bg-card shadow-[inset_0_0_0_3px_var(--g-ink)]"),
+                  )}
+                />
+                {!last && <span className={cn("h-[3px] flex-1", c.done ? "bg-ink" : "bg-rule")} />}
+              </span>
+              <span className="pr-3 text-[13px] leading-none text-muted">
+                {c.when}
+                {c.done ? " · done" : ""}
+              </span>
+              <span className="pr-3 text-[16px] font-bold leading-[1.25]">{c.what}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function Questions({ code }: { code: string }) {
+  return (
+    <p className="m-0 text-[14px] leading-normal text-muted">
+      Questions?{" "}
+      {supportPhone && (
+        <>
+          Call <a href={supportPhone.href}>{supportPhone.display}</a> or write
+        </>
+      )}
+      {!supportPhone && "Write"} to <a href={`mailto:${supportEmail}`}>{supportEmail}</a> and quote {code}.
+    </p>
   );
 }
 
