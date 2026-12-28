@@ -17,11 +17,11 @@ export function FactTile({
 }) {
   return (
     <div className={cn("ticket-surface flex flex-col gap-2.5 px-5 py-[18px]", className)}>
-      <span className="flex items-center gap-2 text-link">
+      <span className="flex items-center gap-2 text-ink">
         {icon}
         <span className="type-stub text-muted">{label}</span>
       </span>
-      <span className="text-[24px] font-extrabold leading-[1.1] [font-stretch:115%]">{value}</span>
+      <span className="text-[26px] font-extrabold leading-none [font-stretch:72%]">{value}</span>
       {note && <span className="type-small text-muted">{note}</span>}
     </div>
   );

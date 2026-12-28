@@ -15,7 +15,7 @@ export function Breadcrumb({
   className?: string;
 }) {
   return (
-    <nav aria-label="Breadcrumb" className={cn("flex flex-wrap items-center gap-2.5 type-label", className)}>
+    <nav aria-label="Breadcrumb" className={cn("flex flex-wrap items-center gap-2 text-[14px] leading-tight text-muted", className)}>
       {items.map((item, i) => (
         <Fragment key={item.label}>
           {i > 0 && (
@@ -24,7 +24,7 @@ export function Breadcrumb({
             </span>
           )}
           {item.href ? (
-            <Link href={item.href} className="text-link underline underline-offset-[3px] hover:text-red">
+            <Link href={item.href} className="text-muted underline decoration-rule underline-offset-[3px] hover:text-ink">
               {item.label}
             </Link>
           ) : (

@@ -25,7 +25,7 @@ export function SavedTravelers({ user }: { user: User }) {
     <section
       id="travellers"
       aria-labelledby="travellers-h"
-      className="flex scroll-mt-6 flex-col gap-4 rounded-ticket border-[1.5px] border-line bg-card p-4 md:px-6 md:py-5"
+      className="flex scroll-mt-6 flex-col gap-4 rounded-ticket bg-card p-4 md:px-6 md:py-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
@@ -101,10 +101,10 @@ function TravelerRow({ traveler: t, you, onRemoved }: { traveler: Traveler; you:
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-3 border-t-[1.5px] border-rule py-3 first:border-t-0">
+    <li className="flex flex-wrap items-center gap-3 border-t border-rule py-3 first:border-t-0">
       <span
         aria-hidden
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-line bg-stock font-sans text-[15px] font-extrabold text-link"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-sunk font-sans text-[15px] font-bold text-ink"
       >
         {initialsOf(t)}
       </span>
@@ -113,7 +113,7 @@ function TravelerRow({ traveler: t, you, onRemoved }: { traveler: Traveler; you:
           {travelerName(t)}
           {you && <Badge tone="tint">You</Badge>}
         </span>
-        <span className="font-mono text-[11px] font-medium tracking-[0.04em] text-muted">{travelerMeta(t)}</span>
+        <span className="text-[13px] text-muted">{travelerMeta(t)}</span>
       </span>
       {step === "idle" ? (
         <Button size="m" variant="secondary" onClick={() => setStep("confirm")}>

@@ -6,7 +6,7 @@ import { siteLd, HOME_CITY } from "@/config/seo";
 
 import "./globals.css";
 
-// Archivo with its width axis: display type runs at 110–125% stretch.
+// Archivo with its width axis: headings run condensed (68–72% stretch).
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Light only for now; the dark tokens stay in globals.css for later.
-  themeColor: "#f2f4ec",
+  themeColor: "#f5f4f0",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

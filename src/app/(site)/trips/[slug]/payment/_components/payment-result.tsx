@@ -4,13 +4,14 @@ import { Hourglass, RefreshCw, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Badge } from "@/components/ui/badge";
 import { Kicker } from "@/components/ui/section-header";
 import { TearLine } from "@/components/ui/tear-line";
 import { TextLink } from "@/components/ui/text-link";
 import { buttonClasses } from "@/components/ui/variants";
 import { supportEmail, supportPhone } from "@/config/site";
 import { useSignedInUser } from "@/features/account/hooks";
-import { dateRange, formatShortDate } from "@/features/account/lib";
+import { formatShortDate } from "@/features/account/lib";
 import type { User } from "@/features/auth/types";
 import {
   BookingStrip,
@@ -19,6 +20,7 @@ import {
   TripLine,
 } from "@/features/bookings/components/booking-parts";
 import { HoldBanner } from "@/features/bookings/components/hold-banner";
+import { RouteSpine, RouteSpineItem, StationRoute } from "@/features/tours/components/route-line";
 import { PayButton } from "@/features/bookings/components/pay-button";
 import { useMyBooking, useNow } from "@/features/bookings/hooks";
 import {
@@ -103,7 +105,7 @@ function Confirming({ booking: b, user }: { booking?: UserBooking; user?: User }
 
   return (
     <section role="status" aria-live="polite" className="mx-auto flex max-w-[640px] flex-col items-center gap-5 py-10 text-center md:py-16">
-      <span className="inline-flex size-16 items-center justify-center rounded-full border-[1.5px] border-line bg-card text-link">
+      <span className="inline-flex size-16 items-center justify-center rounded-full bg-sunk text-ink">
         <Hourglass size={28} strokeWidth={1.75} aria-hidden className="motion-safe:animate-pulse" />
       </span>
       <Kicker>Payment received · confirming with the bank</Kicker>
@@ -114,8 +116,8 @@ function Confirming({ booking: b, user }: { booking?: UserBooking; user?: User }
           : `This usually takes a few seconds. Please don’t refresh or pay again. If it takes longer, we’ll email ${user?.email ?? "you"} the moment it clears.`}
       </p>
       {b && (
-        <div className="flex flex-col items-center gap-1 rounded-ticket border-[1.5px] border-line bg-card px-6 py-4">
-          <TripLine booking={b} className="font-mono text-[13px] font-semibold uppercase tracking-[0.02em]" />
+        <div className="flex flex-col items-center gap-1.5 rounded-ticket bg-card px-6 py-4">
+          <TripLine booking={b} className="text-[14px] text-muted" />
           <span className="type-price-m">{amountLabel(b)}</span>
         </div>
       )}
@@ -172,35 +174,48 @@ function Success({ booking: b, user }: { booking: UserBooking; user: User }) {
 
   return (
     <div className="flex flex-col gap-12 md:gap-14">
-      <section aria-labelledby="ok-h" className="ticket-surface flex flex-col overflow-hidden md:flex-row">
-        <div className="flex flex-col justify-between gap-6 bg-passport px-6 py-6 text-on-passport md:w-60 md:py-8">
-          <span className="font-mono text-[12px] font-semibold tracking-[0.1em]">BOARDING PASS</span>
-          <div className="flex flex-col gap-1">
-            <span className="font-mono text-[12px] tracking-[0.08em] text-flap">PAID IN FULL</span>
-            <span className="text-[34px] font-extrabold leading-none [font-stretch:120%]">Confirmed</span>
+      <section aria-labelledby="ok-h" className="ticket-surface flex flex-col">
+        <div className="flex flex-col gap-5 px-5 pt-6 pb-5 md:px-8 md:pt-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="type-label">Your pass · paid in full</span>
+            <Badge tone="open">Confirmed</Badge>
           </div>
-          <span className="font-mono text-[14px] font-semibold tracking-[0.06em]">{b.code}</span>
-        </div>
-        <TearLine orientation="vertical" className="hidden md:block" />
-        <TearLine className="md:hidden" />
-        <div className="flex min-w-0 flex-1 flex-col gap-5 px-5 py-6 md:px-8 md:py-8">
-          <div className="flex flex-col gap-2">
-            <Kicker>{amountLabel(b)} paid · seats locked</Kicker>
+          <div className="flex flex-col gap-3">
             <h1 id="ok-h" className="m-0 type-h1">
               Pack your bags. You’re going to {name}.
             </h1>
             <p className="m-0 max-w-[60ch] type-body text-muted">
-              Booking {b.code} is confirmed. Your receipt is on its way
+              Booking <span className="font-mono">{b.code}</span> is confirmed. Your receipt is on its way
               {user.email ? ` to ${user.email}` : ""}
               {packNote(pack)}
             </p>
           </div>
+          <StationRoute
+            className="max-w-[560px]"
+            from={
+              <span className="flex flex-col gap-1">
+                <span className="type-stub text-muted">Leaves</span>
+                <span className="font-mono text-[16px] font-medium leading-none">{formatShortDate(b.startDate)}</span>
+              </span>
+            }
+            to={
+              <span className="flex flex-col items-end gap-1">
+                <span className="type-stub text-muted">Back</span>
+                <span className="font-mono text-[16px] font-medium leading-none">{formatShortDate(b.endDate)}</span>
+              </span>
+            }
+          />
+        </div>
+        <TearLine />
+        <div className="flex flex-col gap-5 px-5 pt-5 pb-6 md:px-8 md:pb-8">
           <dl className="m-0 grid gap-4 sm:grid-cols-3">
-            <Fact label="Dates">{dateRange(b)}</Fact>
             <Fact label="Travellers">{firstNames(b)}</Fact>
             <Fact label="Paid">
               {amountLabel(b)}
               {paymentMethodLabel(b.paymentMethod) && ` · ${paymentMethodLabel(b.paymentMethod)}`}
+            </Fact>
+            <Fact label="Booking" mono>
+              {b.code}
             </Fact>
           </dl>
           <div className="flex flex-wrap gap-3">
@@ -221,17 +236,15 @@ function Success({ booking: b, user }: { booking: UserBooking; user: User }) {
             Here’s what happens now
           </h2>
         </div>
-        <ol className="m-0 grid list-none gap-4 p-0 md:grid-cols-4">
+        <RouteSpine>
           {steps.map((s, i) => (
-            <li key={s.title} className="flex flex-col gap-2 rounded-ticket border-[1.5px] border-line bg-card px-5 py-4">
-              <span className="font-mono text-[12px] font-semibold tracking-[0.06em] text-red">
-                {String(i + 1).padStart(2, "0")} · {s.when.toUpperCase()}
-              </span>
-              <span className="type-h4">{s.title}</span>
-              <span className="type-small text-muted">{s.body}</span>
-            </li>
+            <RouteSpineItem key={s.title} last={i === steps.length - 1}>
+              <span className="font-mono text-[13px] text-muted">{s.when}</span>
+              <span className="mt-1 block type-h4">{s.title}</span>
+              <span className="mt-0.5 block max-w-[60ch] type-small text-muted">{s.body}</span>
+            </RouteSpineItem>
           ))}
-        </ol>
+        </RouteSpine>
         <p className="m-0 type-small text-muted">
           Plans changed? Cancel from My trips
           {refund && refund.backPercent > 0 && refund.lastDay ? `: ${refund.backPercent}% back until ${refund.lastDay}` : ""}.
@@ -242,11 +255,11 @@ function Success({ booking: b, user }: { booking: UserBooking; user: User }) {
   );
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+function Fact({ label, mono, children }: { label: string; mono?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <dt className="type-stub text-muted">{label}</dt>
-      <dd className="m-0 font-mono text-[14px] font-semibold uppercase leading-[1.35] tracking-[0.02em]">{children}</dd>
+      <dd className={`m-0 text-[15px] font-semibold leading-[1.35] ${mono ? "font-mono font-medium" : ""}`}>{children}</dd>
     </div>
   );
 }
@@ -260,7 +273,9 @@ function Failed({ booking: b, onGone }: { booking: UserBooking; onGone: () => vo
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7">
       <HoldBanner expiresAt={b.expiresAt} />
       <div className="flex flex-col gap-3">
-        <Kicker>Payment pending · nothing was charged</Kicker>
+        <Kicker>
+          <span className="text-red">Payment didn’t go through</span> · nothing was charged
+        </Kicker>
         <h1 className="m-0 type-h1">Payment didn’t go through.</h1>
         <p className="m-0 max-w-[54ch] type-body-l text-muted">
           Happens to the best of us: a UPI timeout, a bank hiccup, a back button pressed too soon. Your seats are still held,
@@ -269,9 +284,7 @@ function Failed({ booking: b, onGone }: { booking: UserBooking; onGone: () => vo
       </div>
       <div className="flex flex-col items-start gap-2">
         <PayButton booking={b} label={`Retry payment · ${amountLabel(b)} →`} onGone={onGone} />
-        <span className="font-mono text-[12px] font-medium uppercase tracking-[0.04em] text-muted">
-          Opens Razorpay’s secure checkout
-        </span>
+        <span className="text-[13px] text-muted">Opens Razorpay’s secure checkout</span>
       </div>
       <BookingStrip booking={b}>
         <Link href={bookingHref(b)} className="min-h-11 py-3 text-[15px] font-semibold text-link">
@@ -295,7 +308,9 @@ function Expired({ booking: b }: { booking: UserBooking }) {
   return (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7">
       <div className="flex flex-col gap-3">
-        <Kicker>00:00 · Booking expired · not paid</Kicker>
+        <Kicker>
+          <span className="font-mono">00:00</span> · <span className="text-red">Booking expired</span> · not paid
+        </Kicker>
         <h1 className="m-0 type-h1">This booking has expired.</h1>
         <p className="m-0 max-w-[54ch] type-body-l text-muted">
           Your 10 minutes ran out before the payment went through, so we released the seats. Good news: they may still be
@@ -304,12 +319,10 @@ function Expired({ booking: b }: { booking: UserBooking }) {
       </div>
       <BookingStrip booking={b} />
       <div className="flex flex-col items-start gap-2">
-        <Link href={rebookHref(b)} className={buttonClasses({ variant: "danger", className: "h-14 text-[17px]" })}>
+        <Link href={rebookHref(b)} className={buttonClasses({ className: "h-14 text-[17px]" })}>
           Create a new booking →
         </Link>
-        <span className="font-mono text-[12px] font-medium uppercase tracking-[0.04em] text-muted">
-          Same trip, date &amp; travellers
-        </span>
+        <span className="text-[13px] text-muted">Same trip, date &amp; travellers</span>
       </div>
       <p className="m-0 type-small text-muted">
         Seats gone by the time you get there? We’ll show you the nearest dates. Or <PickAnotherDate booking={b} /> yourself.

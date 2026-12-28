@@ -173,12 +173,12 @@ export const firstNames = (b: Pick<UserBooking, "travelers">) => b.travelers.map
 
 export const travellersWord = (n: number) => `${n} ${n === 1 ? "traveller" : "travellers"}`;
 
-/** Days until departure as "DEPARTS IN 118 DAYS" / "DEPARTS TOMORROW" / "DEPARTS TODAY". */
+/** Days until departure as "Departs in 118 days" / "Departs tomorrow" / "Departs today". */
 export function departsIn(startDate: string, today: string) {
   const d = daysUntil(startDate, today);
-  if (d <= 0) return "DEPARTS TODAY";
-  if (d === 1) return "DEPARTS TOMORROW";
-  return `DEPARTS IN ${d} DAYS`;
+  if (d <= 0) return "Departs today";
+  if (d === 1) return "Departs tomorrow";
+  return `Departs in ${d} days`;
 }
 
 

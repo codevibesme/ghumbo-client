@@ -37,7 +37,7 @@ export type Departure = {
 
 export type BoardRow = {
   href: string;
-  /** "SAT 07 NOV" */
+  /** "Sat 07 Nov" */
   date: string;
   trip: string;
   /** "6D" */

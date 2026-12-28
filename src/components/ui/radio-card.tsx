@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { radioCardClasses } from "./variants";
 
 /* ------------------------------------------------------------------ */
-/* Radio cards · selected = 2.5px passport outline                     */
+/* Radio cards · hairline field border; selected = 2.5px ink         */
 /* ------------------------------------------------------------------ */
 
 export const RadioCardGroup = ({ className, ...props }: ComponentProps<typeof RadioGroup.Root>) => (
@@ -16,7 +16,7 @@ export const RadioCardGroup = ({ className, ...props }: ComponentProps<typeof Ra
 /** The round radio indicator drawn inside cards and departure rows. */
 export function RadioDot() {
   return (
-    <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-line">
+    <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-dash-muted">
       <RadioGroup.Indicator className="size-2.5 rounded-full bg-passport" />
     </span>
   );

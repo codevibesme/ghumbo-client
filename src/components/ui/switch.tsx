@@ -5,14 +5,14 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /* ------------------------------------------------------------------ */
-/* Switch · 48×28, passport when on                                    */
+/* Switch · 48×28, ink when on, no outline                             */
 /* ------------------------------------------------------------------ */
 
 export function Switch({ className, ...props }: ComponentProps<typeof RadixSwitch.Root>) {
   return (
     <RadixSwitch.Root
       className={cn(
-        "relative h-7 w-12 shrink-0 cursor-pointer rounded-full border-[1.5px] border-line bg-card transition-colors",
+        "relative h-7 w-12 shrink-0 cursor-pointer rounded-full border-[1.5px] border-transparent bg-rule transition-colors",
         "data-[state=checked]:border-passport data-[state=checked]:bg-passport",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
@@ -21,7 +21,7 @@ export function Switch({ className, ...props }: ComponentProps<typeof RadixSwitc
     >
       <RadixSwitch.Thumb
         className={cn(
-          "absolute left-[3px] top-[3px] block size-[19px] rounded-full bg-knob-off transition-transform",
+          "absolute left-[3px] top-[3px] block size-[19px] rounded-full bg-card shadow-[0_1px_2px_rgb(18_27_38/0.25)] transition-transform",
           "data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-white",
         )}
       />

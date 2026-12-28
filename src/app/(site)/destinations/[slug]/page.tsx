@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { FactTile } from "@/components/ui/fact-tile";
 import { Kicker, SectionHeader } from "@/components/ui/section-header";
-import { TearLine } from "@/components/ui/tear-line";
 import { TextLink } from "@/components/ui/text-link";
 import { buttonClasses } from "@/components/ui/variants";
 import { getCountries, getDestinations } from "@/features/destinations/api";
@@ -153,10 +152,10 @@ async function CountryView({ country }: { country: Country }) {
             </div>
             <ul className="m-0 flex list-none flex-col px-6 pt-2 pb-3">
               {board.map(({ d, status }) => (
-                <li key={d.id} className="flex items-center justify-between gap-3 border-b-2 border-dashed border-tear py-3.5">
+                <li key={d.id} className="flex items-center justify-between gap-3 border-t border-rule py-3.5 first:border-t-0">
                   <Link
                     href={destinationHref(d)}
-                    className="text-[18px] font-bold leading-[1.3] text-ink no-underline [font-stretch:110%] hover:text-red hover:underline"
+                    className="text-[26px] font-extrabold leading-none text-ink no-underline [font-stretch:72%] hover:underline"
                   >
                     {d.name}
                   </Link>
@@ -172,7 +171,7 @@ async function CountryView({ country }: { country: Country }) {
         <PlaceCards live={live} />
       </section>
       {/* The design's "hear when it goes live" button needs a waitlist endpoint, so the block points at the live board instead. */}
-      <section className="flex flex-wrap items-center justify-between gap-6 rounded-ticket border-2 border-dashed border-tear px-4 py-6 md:p-10">
+      <section className="flex flex-wrap items-center justify-between gap-6 rounded-ticket bg-sunk px-5 py-8 md:p-10">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-2">
           <Kicker>Next up</Kicker>
           <h2 className="m-0 type-h2">More destinations every season</h2>
@@ -181,7 +180,7 @@ async function CountryView({ country }: { country: Country }) {
             every trip you can take now is on the board.
           </p>
         </div>
-        <TextLink href="/trips">All trips →</TextLink>
+        <TextLink href="/trips">All trips</TextLink>
       </section>
     </>
   );
@@ -237,8 +236,8 @@ async function DestinationView({ destination, country }: { destination: Destinat
           </a>
         </div>
         {cover && (
-          <figure className="m-0 ticket-surface p-3">
-            <div className="relative aspect-[4/2.6] overflow-hidden rounded-[4px]">
+          <figure className="m-0 flex flex-col gap-3">
+            <div className="relative aspect-[4/2.6] overflow-hidden rounded-ticket bg-sunk">
               <Image
                 src={cover.url}
                 alt={cover.label ?? destination.name}
@@ -248,7 +247,7 @@ async function DestinationView({ destination, country }: { destination: Destinat
                 className="object-cover"
               />
             </div>
-            {cover.label && <figcaption className="pt-3 type-stub text-ink">{cover.label}</figcaption>}
+            {cover.label && <figcaption className="type-small text-muted">{cover.label}</figcaption>}
           </figure>
         )}
       </section>
@@ -297,15 +296,15 @@ async function DestinationView({ destination, country }: { destination: Destinat
               <Link
                 key={v.value}
                 href={`/trips?${new URLSearchParams({ destination: destination.slug, vibe: v.value })}`}
-                className="inline-flex h-11 items-center whitespace-nowrap rounded-chip border-[1.5px] border-line bg-card px-3.5 font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em] text-ink no-underline hover:bg-stock md:h-10"
+                className="inline-flex h-11 items-center whitespace-nowrap rounded-full bg-passport-tint px-4 font-sans text-[14px] font-semibold leading-none text-ink no-underline hover:bg-rule md:h-10"
               >
                 {v.label} · {trips.filter((t) => t.tags.some((tag) => tag.label === v.value)).length}
               </Link>
             ))}
           </div>
         )}
-        <hr className="m-0 border-0 border-t-2 border-dashed border-tear" />
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-6">
+        <hr className="m-0 border-0 border-t border-rule" />
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-x-8 gap-y-12">
           {tours.map((t) => (
             <TourCard key={t.href} tour={t} />
           ))}
@@ -352,27 +351,26 @@ function GettingThere({ groups }: { groups: HubGroup[] }) {
           ].filter((c) => c.values.length > 0);
           return (
             <div key={g.city} className="ticket-surface flex min-w-0 flex-col">
-              <div className="flex justify-between gap-3 rounded-t-[4.5px] bg-passport px-5 py-3.5 font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.08em] text-on-passport">
+              <div className="flex justify-between gap-3 border-b border-rule px-5 py-3.5 text-[13px] font-semibold leading-none text-muted">
                 <span>Start &amp; end</span>
                 <span>
                   {g.trips.length} {g.trips.length === 1 ? "trip" : "trips"}
                 </span>
               </div>
               <div className="flex flex-col gap-4 p-5">
-                <h3 className="m-0 text-[22px] font-extrabold leading-[1.15] tracking-[-0.01em] [font-stretch:115%]">{g.city}</h3>
+                <h3 className="m-0 type-h3">{g.city}</h3>
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-4">
                   {cells.map((c) => (
                     <span key={c.label} className="flex min-w-0 flex-col gap-1.5">
                       <span className="type-stub text-muted">{c.label}</span>
-                      <span className="text-[20px] font-extrabold leading-[1.15] tracking-[-0.02em] [font-stretch:115%] md:text-[24px]">
+                      <span className="text-[17px] font-semibold leading-[1.3]">
                         {c.values.join(" · ")}
                       </span>
                     </span>
                   ))}
                 </div>
               </div>
-              <TearLine />
-              <div className="flex flex-col gap-1.5 px-5 pt-4 pb-5">
+              <div className="flex flex-col gap-1.5 border-t border-rule px-5 pt-4 pb-5">
                 <span className="type-stub text-muted">Trips from here</span>
                 <span className="text-[15px] leading-normal">{tripNames(g.trips).join(", ")}</span>
               </div>

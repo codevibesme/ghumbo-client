@@ -8,14 +8,14 @@ import { getAllTrips } from "@/features/tours/api";
 import { Logo } from "./logo";
 
 /*
- * Board footer (#141A24): stock text, flap-yellow column heads, logo with coral
- * pin. Every page except sign-in / OTP. Below 720px it collapses to the compact
+ * Night footer (#0F1620): paper text, muted column heads, the Route g logo large
+ * with a coral stop. Every page except sign-in / OTP. Below 720px it collapses to the compact
  * two-column footer from the canvas. The bottom row links Terms, Privacy and the
  * cancellation policy, as on the canvas. The theme switch is ours (dark mode),
  * not the canvas's.
  */
 
-const footLink = "text-[15px] leading-[1.2] text-on-board no-underline hover:text-flap";
+const footLink = "text-[15px] leading-[1.2] text-on-board no-underline hover:text-coral";
 
 /**
  * Live destinations with trips, busiest first (up to four), for the Trips column.
@@ -51,7 +51,7 @@ export async function SiteFooter() {
         <div className="grid grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] gap-8">
           <div className="flex flex-col gap-4">
             <Link href="/" aria-label="Ghumbo home" className="inline-flex min-h-11 items-center self-start">
-              <Logo tone="stock" className="w-[140px]" />
+              <Logo tone="stock" className="w-[300px]" />
             </Link>
             <p className="m-0 max-w-[32ch] text-[15px] leading-normal">
               {footerTagline.split(/(?<=\.) /).map((line) => (
@@ -63,7 +63,7 @@ export async function SiteFooter() {
           </div>
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <h2 className="m-0 mb-3 font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.08em] text-flap">
+              <h2 className="m-0 mb-3 font-sans text-[13px] font-semibold leading-none text-board-label">
                 {col.title}
               </h2>
               <div className="flex flex-col">
@@ -82,7 +82,7 @@ export async function SiteFooter() {
       {/* Mobile compact */}
       <div className="flex flex-col gap-4 px-4 pt-8 pb-6 md:hidden">
         <Link href="/" aria-label="Ghumbo home" className="inline-flex min-h-11 items-center self-start">
-          <Logo tone="stock" className="w-[120px]" />
+          <Logo tone="stock" className="w-[220px]" />
         </Link>
         <p className="m-0 text-[14px] leading-normal">{footerTagline}</p>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-4">
@@ -100,14 +100,14 @@ export async function SiteFooter() {
 
 function FooterBase() {
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-board-dash pt-4 font-mono text-[12px] font-medium leading-none tracking-[0.08em] text-board-label md:mt-10 md:pt-5">
-      <span>© 2026 GHUMBO</span>
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-board-rule pt-4 font-sans text-[13px] font-medium leading-none text-board-label md:mt-10 md:pt-5">
+      <span>© 2026 Ghumbo</span>
       <span className="flex flex-wrap items-center gap-x-5 gap-y-1 md:ml-auto">
         {Object.values(legalLinks).map((l) => (
           <Link
             key={l.href}
             href={l.href}
-            className="inline-flex min-h-11 items-center uppercase text-on-board underline underline-offset-4 hover:text-flap"
+            className="inline-flex min-h-11 items-center text-on-board underline underline-offset-4 hover:text-coral"
           >
             {l.short}
           </Link>

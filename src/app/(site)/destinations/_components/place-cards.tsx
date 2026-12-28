@@ -12,12 +12,12 @@ import {
 import type { Destination } from "@/features/destinations/types";
 import { formatINR } from "@/lib/format";
 
-/** Live destinations as tickets. Shared by /destinations and country pages. */
+/** Live destinations as cards. Shared by /destinations and country pages. */
 export async function PlaceCards({ live }: { live: Destination[] }) {
   const all = await getAllTrips();
   const withTrips = live.map((d) => ({ d, trips: all.filter((t) => t.destination?.slug === d.slug) }));
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-6">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-x-8 gap-y-12">
       {withTrips.map(({ d, trips }) => {
         const stats = tripStats(trips);
         const range = dayRange(stats);
@@ -34,7 +34,7 @@ export async function PlaceCards({ live }: { live: Destination[] }) {
             facts={placeFacts(d.bestTime, range, hubsLabel(destinationHubs(trips), 3))}
             priceLabel={`${stats.count} ${word} · from, per person`}
             price={stats.priceFrom !== null ? formatINR(stats.priceFrom) : "Dates soon"}
-            cta={`See ${d.name} trips →`}
+            cta={`See ${d.name} trips`}
           />
         );
       })}

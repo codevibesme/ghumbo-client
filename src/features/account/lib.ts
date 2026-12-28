@@ -39,10 +39,10 @@ export function formatMonthYear(value: string) {
   return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
-/** A timestamp in the traveller's own time zone: "11 OCT · 17:05". */
+/** A timestamp in the traveller's own time zone: "11 Oct · 17:05". */
 export function formatStamp(value: string) {
   const d = new Date(value);
-  return `${pad2(d.getDate())} ${MONTHS[d.getMonth()].toUpperCase()} · ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return `${pad2(d.getDate())} ${MONTHS[d.getMonth()]} · ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 }
 
 /** "₹18,998", or with another currency code "USD 18,998". The backend sends codes in lowercase ("inr"). */

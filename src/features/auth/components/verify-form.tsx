@@ -88,13 +88,13 @@ export function VerifyForm() {
     <>
       <p className="m-0 mt-2 max-w-[52ch] type-body-l">
         Enter the {OTP_LENGTH}-digit code we emailed to{" "}
-        <span className="font-mono font-semibold [overflow-wrap:anywhere]">{challenge?.email ?? "your email"}</span>. It expires in{" "}
+        <span className="font-semibold [overflow-wrap:anywhere]">{challenge?.email ?? "your email"}</span>. It expires in{" "}
         {OTP_LIFETIME_MINUTES} minutes.
       </p>
 
       <form onSubmit={onVerify} noValidate aria-label="Verify your email" className="mt-6 flex flex-col gap-5">
         <fieldset className="m-0 min-w-0 border-0 p-0">
-          <legend className={cn("pb-2 type-label", message.error ? "text-red" : "text-ink")}>
+          <legend className={cn("pb-2 text-[15px] font-semibold", message.error ? "text-red" : "text-ink")}>
             {OTP_LENGTH}-digit code
           </legend>
           <OtpInput
@@ -119,7 +119,7 @@ export function VerifyForm() {
         <VerifyButton complete={complete} verifying={verifying} disabled={!challenge} />
       </form>
 
-      <div className="mt-6 border-t-2 border-dashed border-tear pt-4">
+      <div className="mt-6 border-t border-rule pt-4">
         <p className="m-0 type-small text-muted">
           Code not arriving? Check spam and Promotions, wait for the timer, then resend.
         </p>
@@ -210,10 +210,10 @@ function ResendControl({
     return (
       <span
         role="timer"
-        className="inline-flex min-h-11 items-center gap-2 font-mono text-[14px] font-semibold uppercase leading-none tracking-[0.02em] text-muted"
+        className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium leading-none text-muted"
       >
         <Clock size={16} strokeWidth={1.75} aria-hidden />
-        Resend in {formatCountdown(wait)}
+        Resend in <span className="font-mono">{formatCountdown(wait)}</span>
       </span>
     );
   }

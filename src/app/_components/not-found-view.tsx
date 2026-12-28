@@ -1,8 +1,7 @@
-import { ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Kicker } from "@/components/ui/section-header";
-import { TearLine } from "@/components/ui/tear-line";
 import { buttonClasses, controlClasses, textLinkClasses } from "@/components/ui/variants";
 import { getAllTrips } from "@/features/tours/api";
 import { isListable } from "@/features/tours/mappers";
@@ -57,7 +56,7 @@ export async function NotFoundView() {
           </p>
           <form role="search" aria-label="Search trips" action="/trips" className="mt-6 flex flex-wrap items-end gap-3">
             <label className="flex min-w-0 flex-[1_1_240px] flex-col gap-2">
-              <span className="type-label text-ink">Search trips</span>
+              <span className="type-label">Search trips</span>
               <input
                 type="search"
                 name="q"
@@ -85,35 +84,36 @@ export async function NotFoundView() {
         <div
           role="img"
           aria-label="Departure board: platform 404, destination unknown, status cancelled"
-          className="on-board flex flex-col gap-5 rounded-ticket bg-board p-6 text-on-board"
+          className="on-board flex flex-col gap-6 rounded-[20px] bg-board p-6 text-on-board md:p-8"
         >
-          <div className="flex justify-between font-mono text-[12px] tracking-[0.08em] text-board-label">
-            <span>DEPARTURES</span>
-            <span>ERROR 404</span>
+          <div className="flex justify-between text-[13px] text-board-label">
+            <span>Departures</span>
+            <span>Error 404</span>
           </div>
-          <div className="flex justify-center gap-2">
+          <div className="flex justify-center gap-2 [perspective:600px]">
             {FLAPS.map(({ id, digit }) => (
               <span
                 key={id}
-                className="relative inline-flex h-[104px] w-[78px] items-center justify-center rounded-ticket bg-board-rule text-[78px] leading-none font-extrabold text-flap md:h-32 md:w-24 md:text-[96px]"
+                className="flap-in relative inline-flex h-[104px] w-[78px] items-center justify-center rounded-[10px] bg-flap-tile font-mono text-[72px] leading-none font-semibold text-on-board md:h-32 md:w-24 md:text-[88px]"
+                style={{ animationDelay: `${FLAPS.findIndex((f) => f.id === id) * 90}ms` }}
               >
                 {digit}
-                <span aria-hidden className="absolute inset-x-0 top-1/2 border-t border-board" />
+                <span aria-hidden className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-board" />
               </span>
             ))}
           </div>
           <dl className="m-0 flex flex-col">
             {[
               {
-                k: "DESTINATION",
+                k: "Destination",
                 v: <span className="text-on-board">Unknown</span>,
               },
-              { k: "PLATFORM", v: <span className="text-flap">404</span> },
-              { k: "STATUS", v: <Badge tone="muted">Cancelled</Badge> },
+              { k: "Platform", v: <span className="font-mono">404</span> },
+              { k: "Status", v: <Badge tone="muted">Cancelled</Badge> },
             ].map(({ k, v }) => (
               <div key={k} className="flex items-center justify-between gap-3 border-t border-board-rule py-3">
-                <dt className="font-mono text-[12px] tracking-[0.08em] text-board-label">{k}</dt>
-                <dd className="m-0 font-mono text-[15px] leading-[1.2]">{v}</dd>
+                <dt className="text-[13px] text-board-label">{k}</dt>
+                <dd className="m-0 text-[15px] font-semibold leading-[1.2]">{v}</dd>
               </div>
             ))}
           </dl>
@@ -124,22 +124,16 @@ export async function NotFoundView() {
           <Kicker>Now boarding</Kicker>
           <h2 className="m-0 type-h2">Platforms that do exist</h2>
         </div>
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-2 md:grid-cols-3">
           {platforms.map((p) => (
             <Link
               key={p.href}
               href={p.href}
-              className="ticket-surface flex flex-col text-ink no-underline hover:bg-sunk"
+              className="group flex flex-col gap-2 border-t border-rule pt-5 pb-3 text-ink no-underline"
             >
-              <span className="flex items-center justify-between px-5 py-4">
-                <span className="type-label text-red">Platform {p.n}</span>
-                <ArrowRight size={20} aria-hidden />
-              </span>
-              <TearLine />
-              <span className="flex flex-col gap-2 px-5 pt-4 pb-5">
-                <span className="type-h3">{p.title}</span>
-                <span className="type-small text-muted">{p.body}</span>
-              </span>
+              <span className="type-label">Platform {p.n}</span>
+              <span className="type-h3 group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{p.title}</span>
+              <span className="type-small text-muted">{p.body}</span>
             </Link>
           ))}
         </div>

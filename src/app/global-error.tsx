@@ -23,15 +23,15 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
           display: "grid",
           placeItems: "center",
           fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif",
-          background: "Canvas",
-          color: "CanvasText",
+          background: "#F5F4F0",
+          color: "#121B26",
         }}
       >
         <main style={{ maxWidth: 480, padding: 24 }}>
-          <p style={{ margin: 0, fontSize: 13, letterSpacing: "0.08em", textTransform: "uppercase", color: "#c2362b" }}>
-            Ghumbo · error
-          </p>
-          <h1 style={{ margin: "12px 0", fontSize: 32, lineHeight: 1.15 }}>Something went wrong.</h1>
+          <p style={{ margin: 0, fontSize: 15, color: "#4B5462" }}>Ghumbo · error</p>
+          <h1 style={{ margin: "12px 0", fontSize: 44, lineHeight: 0.95, fontWeight: 800, fontStretch: "condensed", letterSpacing: "-0.01em" }}>
+            Something went wrong<span style={{ color: "#B83A2C" }}>.</span>
+          </h1>
           <p style={{ margin: "0 0 20px", lineHeight: 1.5 }}>Try again in a moment.</p>
           <button
             type="button"
@@ -39,10 +39,11 @@ export default function GlobalError({ error, retry }: { error: Error & { digest?
             style={{
               font: "inherit",
               padding: "12px 20px",
-              borderRadius: 8,
+              fontWeight: 600,
+              borderRadius: 999,
               border: 0,
-              background: "#1f3a5f",
-              color: "#f2f4ec",
+              background: "#121B26",
+              color: "#F5F4F0",
               cursor: "pointer",
             }}
           >
