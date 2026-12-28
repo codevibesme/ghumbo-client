@@ -30,7 +30,7 @@ export default async function DestinationsPage() {
 
   const places = sections.flatMap((s) => s.live);
   return (
-    <main className="page-container flex flex-1 flex-col gap-10 pt-8 pb-16">
+    <main className="page-container flex flex-1 flex-col gap-12 pt-8 pb-20">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -48,7 +48,7 @@ export default async function DestinationsPage() {
       </div>
       {sections.map(({ country, live }) => (
         <section key={country.id} className="flex flex-col gap-6">
-          <SectionHeader title={country.name} action={<TextLink href={countryHref(country)}>About {country.name} →</TextLink>} />
+          <SectionHeader title={country.name} action={<TextLink href={countryHref(country)}>About {country.name}</TextLink>} />
           <PlaceCards live={live} />
         </section>
       ))}

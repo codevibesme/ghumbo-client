@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /* ------------------------------------------------------------------ */
-/* Checkbox · native, passport accent, 44px row                        */
+/* Checkbox · native, ink accent, 44px row                             */
 /* ------------------------------------------------------------------ */
 
 export function Checkbox({

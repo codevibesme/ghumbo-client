@@ -96,7 +96,7 @@ export async function openRazorpay(
     },
     notes: { bookingId: order.bookingId },
     // Passport navy, as on our buttons; logo, font and background come from Checkout Styling.
-    theme: { color: "#1F3A5F" },
+    theme: { color: "#121B26" },
     handler: on.paid,
     modal: { ondismiss: on.dismissed, escape: true },
   });

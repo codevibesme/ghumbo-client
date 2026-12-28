@@ -24,7 +24,7 @@ async function googleFont(family: string, text?: string) {
 }
 
 /**
- * Display: ExtraBold at 125% width (the site's headings). Body: Medium.
+ * Display: ExtraBold at 68% width (the push headings). Body: Medium.
  * Archivo has no ₹: use fontFamily "Archivo, Rupee" where prices appear
  * (a one-glyph Noto Sans subset).
  * Every text node must set the matching fontWeight, or the renderer falls back.
@@ -33,13 +33,16 @@ export async function ogFonts() {
   // Cached so share-image routes can be prerendered (cacheComponents forbids uncached fetches there).
   "use cache";
   cacheLife("max");
-  const [display, body, rupee] = await Promise.all([
-    googleFont("Archivo:wdth,wght@125,800"),
+  const [display, logo, body, rupee] = await Promise.all([
+    googleFont("Archivo:wdth,wght@68,800"),
+    // The Route g logo's "humbo": Bold at 112% width, just those letters.
+    googleFont("Archivo:wdth,wght@112,700", "humbo"),
     googleFont("Archivo:wght@500"),
     googleFont("Noto+Sans:wght@500", "₹"),
   ]);
   return [
     { name: "Archivo Display", data: display, weight: 800 as const, style: "normal" as const },
+    { name: "Archivo Logo", data: logo, weight: 700 as const, style: "normal" as const },
     { name: "Archivo", data: body, weight: 500 as const, style: "normal" as const },
     { name: "Rupee", data: rupee, weight: 500 as const, style: "normal" as const },
   ];

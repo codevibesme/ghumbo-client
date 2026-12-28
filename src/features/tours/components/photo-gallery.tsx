@@ -8,7 +8,7 @@ import { buttonClasses } from "@/components/ui/variants";
 import type { Asset } from "@/features/destinations/types";
 import { cn } from "@/lib/cn";
 
-const frame = "relative m-0 overflow-hidden rounded-ticket border-[1.5px] border-line";
+const frame = "relative m-0 overflow-hidden rounded-ticket bg-sunk";
 
 /**
  * Trip gallery: hero + up to four 4:3 tiles. With more than five photos the
@@ -50,11 +50,11 @@ export function PhotoGallery({ photos, alt }: { photos: Asset[]; alt: string }) 
             </figure>
           ))}
           {overflow && (
-            <Dialog.Trigger className="on-board hidden aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-3 rounded-ticket border-[1.5px] border-board bg-board p-4 text-on-board md:flex">
-              <span aria-hidden className="text-[36px] font-extrabold leading-none text-flap [font-stretch:115%]">
+            <Dialog.Trigger className="on-board hidden aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-3 rounded-ticket bg-board p-4 text-on-board md:flex">
+              <span aria-hidden className="text-[44px] font-extrabold leading-none text-on-board [font-stretch:68%]">
                 +{photos.length - 4}
               </span>
-              <span className="inline-flex items-center gap-2 font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.06em]">
+              <span className="inline-flex items-center gap-2 text-[14px] font-semibold leading-none">
                 <LayoutGrid size={16} aria-hidden />
                 {viewAll}
               </span>
@@ -73,12 +73,12 @@ export function PhotoGallery({ photos, alt }: { photos: Asset[]; alt: string }) 
         <Dialog.Overlay className="fixed inset-0 z-50 bg-board/80" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-stock text-ink md:inset-8 md:rounded-ticket md:border-[1.5px] md:border-line"
+          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-stock text-ink md:inset-8 md:rounded-ticket"
         >
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b-2 border-dashed border-tear bg-stock px-4 py-3 md:px-6">
-            <Dialog.Title className="m-0 type-h4">{viewAll.replace("View all ", "All ")}</Dialog.Title>
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-rule bg-stock px-4 py-3 md:px-6">
+            <Dialog.Title className="m-0 type-h3">{viewAll.replace("View all ", "All ")}</Dialog.Title>
             <Dialog.Close
-              className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-ticket border-[1.5px] border-line bg-card text-ink"
+              className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-passport-tint text-ink"
               aria-label="Close photos"
             >
               <X size={20} aria-hidden />

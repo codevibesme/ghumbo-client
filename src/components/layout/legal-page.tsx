@@ -74,24 +74,24 @@ export function LegalPage({
           <h1 className="m-0 type-h1">{title}</h1>
         </div>
         <p className="m-0 max-w-[60ch] type-body-l">{lede}</p>
-        <span className="font-mono text-[12px] font-medium leading-none tracking-[0.08em] text-muted">
-          UPDATED <time dateTime={LEGAL_UPDATED.iso}>{LEGAL_UPDATED.label.toUpperCase()}</time>
+        <span className="text-[13px] leading-none text-muted">
+          Updated <time dateTime={LEGAL_UPDATED.iso} className="font-mono">{LEGAL_UPDATED.label}</time>
         </span>
       </header>
 
       <div className="grid items-start gap-8 min-[960px]:grid-cols-[260px_minmax(0,1fr)] min-[960px]:gap-12">
         <nav
           aria-label="On this page"
-          className="hidden flex-col gap-1 rounded-ticket border-[1.5px] border-line bg-card px-5 py-4 min-[960px]:sticky min-[960px]:top-6 min-[960px]:flex"
+          className="hidden flex-col gap-1 rounded-ticket bg-card px-5 py-4 min-[960px]:sticky min-[960px]:top-6 min-[960px]:flex"
         >
           <span className="pb-2 type-stub text-muted">On this page</span>
           {sections.map((s, i) => (
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="grid min-h-9 grid-cols-[28px_minmax(0,1fr)] items-baseline py-1 text-[14px] leading-[1.35] text-ink no-underline hover:text-red"
+              className="grid min-h-9 grid-cols-[28px_minmax(0,1fr)] items-baseline py-1 text-[14px] leading-[1.35] text-ink no-underline hover:underline"
             >
-              <span className="font-mono text-[12px] font-semibold text-red">{pad2(i + 1)}</span>
+              <span className="font-mono text-[12px] text-muted">{pad2(i + 1)}</span>
               {s.title}
             </a>
           ))}
@@ -101,7 +101,7 @@ export function LegalPage({
           {sections.map((s, i) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="flex scroll-mt-24 flex-col gap-3">
               <div className="flex items-baseline gap-3">
-                <span className="font-mono text-[12px] font-semibold leading-none tracking-[0.08em] text-red">{pad2(i + 1)}</span>
+                <span className="font-mono text-[13px] leading-none text-muted">{pad2(i + 1)}</span>
                 <h2 id={`${s.id}-h`} className="m-0 type-h3">
                   {s.title}
                 </h2>
@@ -110,10 +110,10 @@ export function LegalPage({
             </section>
           ))}
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t-2 border-dashed border-tear pt-5">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-rule pt-5">
             <span className="type-stub text-muted">Also read</span>
             {others.map(([key, l]) => (
-              <Link key={key} href={l.href} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-link underline underline-offset-[3px] hover:text-red">
+              <Link key={key} href={l.href} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-link underline underline-offset-4 hover:text-red">
                 {l.label}
               </Link>
             ))}

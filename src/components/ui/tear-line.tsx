@@ -1,9 +1,9 @@
 import { cn } from "@/lib/cn";
 
 /*
- * Tear line + notches. Tear: 2px dashed, edge to edge inside the card.
- * Notch: 20px circle filled with the surface BEHIND the card, centred on the
- * card's outer border (−11.5px), with a 1.5px ink arc on the inner half only.
+ * Perforation + notches: the one place the pass looks like a ticket. Tear: 2px
+ * dashed hairline colour, edge to edge inside the card. Notch: 20px circle
+ * filled with the surface BEHIND the card (cards have no outline, so no arc).
  * The card must not use overflow: hidden. Leave ≥ 24px between cards.
  */
 
@@ -34,11 +34,11 @@ export function TearLine({
         {notches && (
           <>
             <span
-              className={cn(notch, "-left-[11px] -top-[11.5px] rotate-45 border-r-line border-b-line")}
+              className={cn(notch, "-left-[11px] -top-[11.5px] rotate-45")}
               style={{ background: ground }}
             />
             <span
-              className={cn(notch, "-bottom-[11.5px] -left-[11px] rotate-45 border-l-line border-t-line")}
+              className={cn(notch, "-bottom-[11.5px] -left-[11px] rotate-45")}
               style={{ background: ground }}
             />
           </>
@@ -51,11 +51,11 @@ export function TearLine({
       {notches && (
         <>
           <span
-            className={cn(notch, "-left-[11.5px] -top-[11px] -rotate-45 border-r-line border-b-line")}
+            className={cn(notch, "-left-[11.5px] -top-[11px] -rotate-45")}
             style={{ background: ground }}
           />
           <span
-            className={cn(notch, "-right-[11.5px] -top-[11px] rotate-45 border-l-line border-b-line")}
+            className={cn(notch, "-right-[11.5px] -top-[11px] rotate-45")}
             style={{ background: ground }}
           />
         </>

@@ -14,18 +14,20 @@ export const metadata: Metadata = {
 };
 
 const nav = [
+  ["rules", "Rules"],
+  ["logo", "Logo"],
   ["foundations", "Foundations"],
   ["chrome", "Chrome"],
   ["actions", "Buttons"],
   ["forms", "Forms"],
   ["navigation", "Navigation"],
   ["status", "Status"],
-  ["tickets", "Tickets"],
+  ["tickets", "Cards"],
   ["decide", "Decide"],
+  ["route", "Route"],
   ["content", "Content"],
   ["surfaces", "Surfaces"],
 ];
-
 
 export default function DesignSystemPage() {
   return (
@@ -33,10 +35,10 @@ export default function DesignSystemPage() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-3">
-            <Kicker>Direction B · Ticket &amp; passport</Kicker>
+            <Kicker>Push reskin · Route g</Kicker>
             <h1 className="m-0 type-h1">Design system</h1>
             <p className="m-0 max-w-[60ch] type-body-l text-muted">
-              Tokens and components in code, mirroring the Ghumbo · Ticket canvas.
+              Tokens and components in code, mirroring the “Reskin · Audit & direction” page on the Ghumbo · Ticket canvas. Paper and ink, condensed Archivo, one route line, red only for hurry.
             </p>
           </div>
         </div>

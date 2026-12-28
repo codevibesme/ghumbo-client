@@ -21,12 +21,12 @@ export function BookingStrip({ booking: b, children }: { booking: UserBooking; c
   return (
     <section
       aria-label="Your booking"
-      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-ticket border-[1.5px] border-line bg-card px-5 py-4"
+      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-ticket bg-card px-5 py-4"
     >
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="m-0 text-[17px] font-bold leading-[1.25]">{b.tripName}</h2>
-        <span className="font-mono text-[13px] font-semibold uppercase leading-[1.3] tracking-[0.02em]">
-          {formatShortDate(b.startDate)} · {firstNames(b)} · {b.code}
+        <span className="text-[14px] leading-[1.3] text-muted">
+          <span className="font-mono">{formatShortDate(b.startDate)}</span> · {firstNames(b)} · <span className="font-mono">{b.code}</span>
         </span>
       </div>
       {children}
@@ -37,7 +37,7 @@ export function BookingStrip({ booking: b, children }: { booking: UserBooking; c
 /** "Money left your account anyway?" — late payments still confirm, or come back. */
 export function MoneyLeftNote() {
   return (
-    <section aria-labelledby="money-h" className="flex flex-col gap-2 rounded-ticket border-[1.5px] border-dashed border-line px-5 py-4">
+    <section aria-labelledby="money-h" className="flex flex-col gap-2 rounded-ticket bg-sunk px-5 py-4">
       <h2 id="money-h" className="m-0 type-h4">
         Money left your account anyway?
       </h2>
@@ -52,7 +52,7 @@ export function MoneyLeftNote() {
 /** Support block: call button (when there's a number), email, and the code to quote. */
 export function SupportCard({ code }: { code: string }) {
   return (
-    <div className="flex flex-col gap-2 rounded-ticket border-[1.5px] border-line bg-card px-5 py-4">
+    <div className="flex flex-col gap-2 rounded-ticket bg-card px-5 py-4">
       <span className="type-stub text-muted">Questions?</span>
       {supportPhone && (
         <a href={supportPhone.href} className={buttonClasses({ variant: "secondary", fullWidth: true, className: "my-1 gap-2.5" })}>
@@ -62,8 +62,8 @@ export function SupportCard({ code }: { code: string }) {
       <a href={`mailto:${supportEmail}`} className="type-h4 break-all text-link hover:text-red">
         {supportEmail}
       </a>
-      <span className="font-mono text-[11px] font-medium uppercase leading-[1.4] tracking-[0.08em] text-muted">
-        Quote {code} when you {supportPhone ? "call or write" : "write"}
+      <span className="text-[13px] leading-[1.4] text-muted">
+        Quote <span className="font-mono">{code}</span> when you {supportPhone ? "call or write" : "write"}
       </span>
     </div>
   );

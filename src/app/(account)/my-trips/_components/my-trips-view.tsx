@@ -37,17 +37,17 @@ export function MyTripsView() {
           <Kicker>{user ? `Passenger · ${fullName(user)}` : "Passenger"}</Kicker>
           <h1 className="m-0 type-h1">My trips</h1>
         </div>
-        <Link href="/trips" className="py-3.5 text-[15px] font-semibold leading-none text-link">
-          Find another trip →
+        <Link href="/trips" className="py-3.5 text-[15px] font-semibold leading-none text-link underline underline-offset-4">
+          Find another trip
         </Link>
       </div>
 
       {!user || !today || now === null || result.status === "loading" ? (
         <div className="flex min-h-80 flex-col gap-6" aria-busy="true">
           <span className="sr-only">Loading your trips…</span>
-          <div className="h-12 border-b-[1.5px] border-line" />
+          <div className="h-12 border-b border-rule" />
           {[0, 1].map((i) => (
-            <div key={i} className="h-44 animate-pulse rounded-ticket border-[1.5px] border-rule bg-card" />
+            <div key={i} className="h-44 animate-pulse rounded-ticket bg-card" />
           ))}
         </div>
       ) : result.status === "error" ? (
@@ -119,10 +119,10 @@ function TripTabs({
 
         {groups.missed.length > 0 && (
           <section aria-labelledby="missed-h" className="flex flex-col gap-3">
-            <h2 id="missed-h" className="m-0 type-stub text-muted">
+            <h2 id="missed-h" className="m-0 type-h4">
               Didn’t go through
             </h2>
-            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            <ul className="m-0 flex list-none flex-col p-0">
               {groups.missed.slice(0, 5).map((b) => (
                 <li key={b.id}>
                   <MissedRow booking={b} />
@@ -134,10 +134,10 @@ function TripTabs({
 
         {groups.cancelled.length > 0 && (
           <section aria-labelledby="cancelled-h" className="flex flex-col gap-3">
-            <h2 id="cancelled-h" className="m-0 type-stub text-muted">
+            <h2 id="cancelled-h" className="m-0 type-h4">
               Recently cancelled
             </h2>
-            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            <ul className="m-0 flex list-none flex-col p-0">
               {groups.cancelled.slice(0, 5).map((b) => (
                 <li key={b.id}>
                   <CancelledRow booking={b} />

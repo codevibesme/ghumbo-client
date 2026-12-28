@@ -74,13 +74,15 @@ export function CancelDialog({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-board/55" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-x-4 top-1/2 z-50 mx-auto max-h-[calc(100dvh-32px)] w-auto max-w-[560px] -translate-y-1/2 overflow-y-auto rounded-ticket border-[1.5px] border-line bg-card text-ink"
+          className="fixed inset-x-4 top-1/2 z-50 mx-auto max-h-[calc(100dvh-32px)] w-auto max-w-[560px] -translate-y-1/2 overflow-y-auto rounded-ticket bg-card text-ink shadow-[0_24px_60px_rgb(15_22_32/0.25)]"
         >
-          <div className="flex items-center justify-between bg-passport py-1.5 pr-1.5 pl-5 text-on-passport">
-            <span className="font-mono text-[12px] font-semibold leading-none tracking-[0.08em]">CANCEL · {b.code}</span>
+          <div className="flex items-center justify-between py-1.5 pr-1.5 pl-6 text-muted">
+            <span className="text-[14px] leading-none">
+              Cancel · <span className="font-mono">{b.code}</span>
+            </span>
             <Dialog.Close
               aria-label="Close"
-              className="inline-flex size-11 cursor-pointer items-center justify-center text-on-passport"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-sunk"
             >
               <X size={20} aria-hidden />
             </Dialog.Close>
@@ -90,7 +92,7 @@ export function CancelDialog({
             <div className="flex flex-col gap-4 p-6" aria-busy="true">
               <Dialog.Title className="sr-only">Working out your refund</Dialog.Title>
               <div className="h-9 w-2/3 animate-pulse rounded-ticket bg-rule" />
-              <div className="h-36 animate-pulse rounded-ticket border-[1.5px] border-rule" />
+              <div className="h-36 animate-pulse rounded-ticket bg-sunk" />
             </div>
           )}
 
@@ -174,7 +176,7 @@ function CancelForm({
   return (
     <div className="flex flex-col gap-[18px] p-6">
       <div className="flex flex-col gap-2">
-        <Dialog.Title className="m-0 text-[30px] font-extrabold leading-[1.05] tracking-[-0.01em] [font-stretch:120%]">
+        <Dialog.Title className="m-0 text-[40px] font-extrabold leading-[0.9] tracking-[-0.01em] [font-stretch:68%]">
           Cancel {b.tripName}?
         </Dialog.Title>
         <p className="m-0 type-body text-muted">
@@ -184,7 +186,7 @@ function CancelForm({
         </p>
       </div>
 
-      <div className="flex flex-col gap-2.5 rounded-ticket border-[1.5px] border-line p-4">
+      <div className="flex flex-col gap-2.5 rounded-ticket bg-sunk p-4">
         <div className="flex justify-between gap-3 text-[15px] leading-[1.3]">
           <span>You paid</span>
           <span className="font-mono">{money(paid, b.currency)}</span>
@@ -193,12 +195,12 @@ function CancelForm({
           <span>Cancellation charge ({feePercent}%)</span>
           <span className="font-mono">−{money(fee, b.currency)}</span>
         </div>
-        <div className="flex items-baseline justify-between gap-3 border-t-[1.5px] border-line pt-3">
+        <div className="flex items-baseline justify-between gap-3 border-t border-rule pt-3">
           <span className="text-[17px] font-extrabold leading-none">You get back</span>
           <span className="text-[30px] font-extrabold leading-none text-green">{money(back, b.currency)}</span>
         </div>
         {back > 0 && (
-          <span className="font-mono text-[12px] font-medium uppercase leading-normal tracking-[0.04em] text-muted">
+          <span className="text-[13px] leading-normal text-muted">
             To your {method ?? "original payment method"} · 5–{REFUND_WORKING_DAYS} working days
           </span>
         )}
@@ -251,10 +253,10 @@ function Done({ booking: b, result }: { booking: UserBooking; result: CancelResu
   const method = paymentMethodLabel(result.paymentMethod);
   return (
     <div role="status" className="flex flex-col items-center gap-3.5 px-6 py-8 text-center">
-      <span aria-hidden className="inline-flex size-[72px] items-center justify-center rounded-full border-[3px] border-green text-green">
+      <span aria-hidden className="inline-flex size-[72px] items-center justify-center rounded-full bg-sunk text-green">
         <Check size={34} strokeWidth={2.5} />
       </span>
-      <Dialog.Title className="m-0 text-[30px] font-extrabold leading-[1.05] [font-stretch:120%]">
+      <Dialog.Title className="m-0 text-[40px] font-extrabold leading-[0.9] [font-stretch:68%]">
         {back > 0 ? `Done. ${money(back, b.currency)} is on its way back.` : "Done. Your booking is cancelled."}
       </Dialog.Title>
       <p className="m-0 max-w-[40ch] type-body text-muted">

@@ -64,10 +64,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>We keep part of the trip cost, depending on how many days are left before the first day of the trip:</p>
-        <div className="overflow-x-auto rounded-ticket border-[1.5px] border-line bg-card">
+        <div className="overflow-x-auto rounded-ticket bg-card">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b-[1.5px] border-line">
+              <tr className="border-b border-rule">
                 <th scope="col" className="px-4 py-3 type-stub text-muted">
                   When you cancel
                 </th>
@@ -81,12 +81,12 @@ const sections: LegalSection[] = [
             </thead>
             <tbody>
               {CANCELLATION_CHARGES.map((c) => (
-                <tr key={c.when} className="border-t-[1.5px] border-rule first:border-t-0">
+                <tr key={c.when} className="border-t border-rule first:border-t-0">
                   <th scope="row" className="px-4 py-3 text-[15px] font-normal leading-[1.4]">
                     {c.when}
                   </th>
-                  <td className="px-4 py-3 text-right font-mono text-[15px] font-semibold">{c.keep}%</td>
-                  <td className="px-4 py-3 text-right font-mono text-[15px] font-semibold">{100 - c.keep}%</td>
+                  <td className="px-4 py-3 text-right text-[15px] font-semibold">{c.keep}%</td>
+                  <td className="px-4 py-3 text-right text-[15px] font-semibold">{100 - c.keep}%</td>
                 </tr>
               ))}
             </tbody>

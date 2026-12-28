@@ -4,10 +4,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/variants";
-import { dateRange, formatShortDate, formatStamp } from "@/features/account/lib";
+import { formatShortDate, formatStamp } from "@/features/account/lib";
 import { cn } from "@/lib/cn";
 import { amountLabel, bookingHref, cancelledRefund, daysUntil, departsIn, firstNames, travellersWord } from "../lib";
 import type { UserBooking } from "../types";
+import { RouteLine } from "@/features/tours/components/route-line";
 import { HoldClock } from "./hold-banner";
 import { PayButton } from "./pay-button";
 
@@ -16,18 +17,16 @@ export function PendingCard({ booking: b, onGone }: { booking: UserBooking; onGo
   return (
     <article
       aria-label="Unfinished booking"
-      className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-ticket border-[1.5px] border-line bg-[color-mix(in_srgb,var(--g-flap)_18%,var(--g-card))] px-5 py-[18px]"
+      className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-ticket bg-card px-5 py-[18px]"
     >
-      <span className="inline-flex h-[26px] items-center rounded-chip bg-flap px-2.5 font-mono text-[12px] font-semibold uppercase leading-none tracking-[0.04em] text-board">
-        Payment pending
-      </span>
+      <Badge tone="few">Payment pending</Badge>
       <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1">
         <h3 className="m-0 text-[17px] font-bold leading-[1.25]">
           {b.tripName} · {formatShortDate(b.startDate)}
         </h3>
         <p className="m-0 text-[14px] leading-[1.4] text-muted">
           {b.code} · not paid yet. {b.travelerCount === 1 ? "Seat" : "Seats"} held for{" "}
-          <HoldClock expiresAt={b.expiresAt} className="text-[14px] text-ink" />, then{" "}
+          <HoldClock expiresAt={b.expiresAt} className="text-[14px] text-red" />, then{" "}
           {b.travelerCount === 1 ? "it goes" : "they go"} back on sale.
         </p>
       </div>
@@ -39,58 +38,62 @@ export function PendingCard({ booking: b, onGone }: { booking: UserBooking; onGo
   );
 }
 
+/** "DEPARTS IN 118 DAYS" / "11 OCT · 17:05" from the shared helpers, in sentence case. */
+function sentence(text: string) {
+  return text.charAt(0) + text.slice(1).toLowerCase();
+}
+
+function titleMonth(text: string) {
+  return text.replace(/\b([A-Z])([A-Z]{2})\b/g, (_, a: string, b: string) => a + b.toLowerCase());
+}
+
 function CardFact({ label, mono, children }: { label: string; mono?: boolean; children: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-col gap-1">
       <dt className="type-stub text-muted">{label}</dt>
       <dd className={cn("m-0 text-[15px] font-semibold leading-[1.3]", mono && "font-mono")}>{children}</dd>
     </div>
   );
 }
 
-/** T12 · a paid booking: navy strip (code, booked, countdown), trip and dates, facts, then a footer with the next step. */
+/** T12 · a paid booking: trip title and its route (leave → back), facts, then the next step. */
 export function BookingCard({ booking: b, today, past }: { booking: UserBooking; today: string; past?: boolean }) {
   const packDay = formatShortDate(new Date(Date.parse(b.startDate.slice(0, 10)) - 7 * 86_400_000).toISOString());
   return (
-    <article aria-labelledby={`b-${b.id}`} className="overflow-hidden rounded-ticket border-[1.5px] border-line bg-card">
-      <div className="flex flex-wrap justify-between gap-3 bg-passport px-5 py-3 font-mono text-[12px] font-semibold leading-none tracking-[0.08em] text-on-passport">
-        <span>
-          {b.code} · BOOKED {formatStamp(b.createdAt).split(" · ")[0]}
-        </span>
-        {!past && <span className="text-flap">{departsIn(b.startDate, today)}</span>}
-      </div>
-      <div className="flex flex-col gap-[18px] p-5 md:p-6">
+    <article aria-labelledby={`b-${b.id}`} className="flex flex-col rounded-ticket bg-card">
+      <div className="flex flex-col gap-5 p-5 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-2">
-            <h3 id={`b-${b.id}`} className="m-0 text-[26px] font-extrabold leading-[1.1] [font-stretch:115%]">
+          <div className="flex min-w-0 flex-col gap-2">
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
+              <span className="font-mono">{b.code}</span>
+              <span>Booked {titleMonth(formatStamp(b.createdAt).split(" · ")[0])}</span>
+              {!past && <span className="font-medium text-ink">{sentence(departsIn(b.startDate, today))}</span>}
+            </span>
+            <h3 id={`b-${b.id}`} className="m-0 type-h3">
               {b.tripName}
             </h3>
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[15px] font-semibold leading-[1.3]">{dateRange(b)}</span>
-              {b.isPeak && <Badge tone="peak">Peak</Badge>}
-            </span>
           </div>
           <span className="flex flex-col items-end gap-2">
-            <Badge tone={past ? "muted" : "open"} className="h-7 px-2.5">
-              {past ? "Travelled" : "Confirmed · paid"}
-            </Badge>
+            <Badge tone={past ? "muted" : "open"}>{past ? "Travelled" : "Confirmed · paid"}</Badge>
+            {b.isPeak && <Badge tone="peak">Peak</Badge>}
             {b.refundStatus && <RefundLine booking={b} />}
           </span>
         </div>
+        <RouteLine
+          tone={past ? "muted" : "ink"}
+          stops={[`Leaves ${formatShortDate(b.startDate)}`, `Back ${formatShortDate(b.endDate, { year: true })}`]}
+        />
         <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-4">
           <CardFact label="Travellers">{firstNames(b)}</CardFact>
-          <CardFact label="Paid" mono>
-            {amountLabel(b)}
-          </CardFact>
+          <CardFact label="Paid">{amountLabel(b)}</CardFact>
           {!past && <CardFact label="Trip pack">{daysUntil(b.startDate, today) > 7 ? `Lands ${packDay}` : `Sent ${packDay}`}</CardFact>}
         </dl>
       </div>
-      <div aria-hidden className="border-t-2 border-dashed border-tear" />
-      <div className="flex flex-wrap items-center gap-3 px-5 py-4 md:px-6">
+      <div className="flex flex-wrap items-center gap-3 border-t border-rule px-5 py-4 md:px-6">
         <span className="flex-[1_1_260px] text-[14px] leading-[1.45] text-muted">
           {past ? "Hope it was a good one." : "Nothing to do till then."}
         </span>
-        <Link href={bookingHref(b)} className={buttonClasses({ className: "h-12 px-5 text-[15px]" })}>
+        <Link href={bookingHref(b)} className={buttonClasses({ size: "m" })}>
           View booking →
         </Link>
       </div>
@@ -101,7 +104,7 @@ export function BookingCard({ booking: b, today, past }: { booking: UserBooking;
 /** T12 · "Didn't go through": an expired hold, one line with a way to book again. */
 export function MissedRow({ booking: b }: { booking: UserBooking }) {
   return (
-    <article className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-ticket border-[1.5px] border-tear bg-card px-5 py-[18px]">
+    <article className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule py-4">
       <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2.5">
           <Badge tone="muted">Expired</Badge>
@@ -109,8 +112,8 @@ export function MissedRow({ booking: b }: { booking: UserBooking }) {
             {b.tripName} · {formatShortDate(b.startDate)}
           </span>
         </span>
-        <span className="font-mono text-[12px] font-medium uppercase leading-[1.3] tracking-[0.04em] text-muted">
-          {b.code} · hold ended {formatStamp(b.expiresAt).replace(" · ", " ")} · not paid
+        <span className="text-[13px] leading-[1.3] text-muted">
+          <span className="font-mono">{b.code}</span> · hold ended {titleMonth(formatStamp(b.expiresAt).replace(" · ", " "))} · not paid
         </span>
         {b.refundStatus && <RefundLine booking={b} />}
       </div>
@@ -125,18 +128,18 @@ export function MissedRow({ booking: b }: { booking: UserBooking }) {
 export function CancelledRow({ booking: b }: { booking: UserBooking }) {
   const refund = cancelledRefund(b);
   return (
-    <article className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-ticket border-[1.5px] border-tear bg-card px-5 py-[18px]">
+    <article className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule py-4">
       <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1">
         <span className="text-[16px] font-bold leading-[1.25] text-muted line-through">
           {b.tripName} · {formatShortDate(b.startDate)}
         </span>
-        <span className="font-mono text-[12px] font-medium uppercase leading-[1.3] tracking-[0.04em] text-muted">
-          {b.code}
+        <span className="text-[13px] leading-[1.3] text-muted">
+          <span className="font-mono">{b.code}</span>
           {b.cancelledAt && ` · cancelled ${formatShortDate(b.cancelledAt)}`} · {travellersWord(b.travelerCount)}
         </span>
       </div>
       <span className="flex flex-col items-end gap-1">
-        <span className={cn("font-mono text-[16px] font-bold leading-none", refund.back > 0 ? "text-green" : "text-muted")}>
+        <span className={cn("text-[16px] font-bold leading-none", refund.back > 0 ? "text-green" : "text-muted")}>
           {refund.headline}
         </span>
         <span className="text-[13px] leading-[1.3] text-muted">{refund.detail}</span>
@@ -157,5 +160,5 @@ function RefundLine({ booking: b }: { booking: UserBooking }) {
       : b.refundStatus === "failed"
         ? "Refund stuck: we’re on it"
         : `${amount} refund on its way`;
-  return <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.04em] text-green">{text}</span>;
+  return <span className="text-[13px] font-semibold text-green">{text}</span>;
 }

@@ -8,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeader } from "@/components/ui/section-header";
-import { TearLine } from "@/components/ui/tear-line";
 import { TextLink } from "@/components/ui/text-link";
 import { buttonClasses } from "@/components/ui/variants";
 import { ogBase, ORG_ID } from "@/config/seo";
@@ -27,13 +26,13 @@ import {
 import { InclusionList } from "@/features/tours/components/inclusion-list";
 import { ItineraryDay, TagLegend } from "@/features/tours/components/itinerary-day";
 import { PhotoGallery } from "@/features/tours/components/photo-gallery";
-import { RouteLine } from "@/features/tours/components/route-line";
+import { RouteLine, RouteSpine, RouteSpineItem } from "@/features/tours/components/route-line";
 import { TourCard } from "@/features/tours/components/tour-cards";
 import { duration, mealsLine, toActivities, toTourSummaries } from "@/features/tours/mappers";
 import { tripShare } from "@/features/seo/share-text";
 import { type TripPageData, getTripPageData, shortName } from "@/features/tours/trip-data";
 import type { Departure, TourSummary, Trip, TripNote, TripReview } from "@/features/tours/types";
-import { FEW_SEATS, pad2 } from "@/lib/format";
+import { FEW_SEATS, pad2, sentenceCaps } from "@/lib/format";
 
 const NUMBER_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 
@@ -153,9 +152,7 @@ async function TripView({ data }: { data: TripPageData }) {
                   <SelectedDeparturePicker label={`Departures for ${shortName(trip.name)}`} />
                   <PeakNote />
                   <SelectedFares className="md:hidden" />
-                  <p className="m-0 font-mono text-[12px] font-medium leading-[1.4] tracking-[0.04em] text-muted">
-                    PER PERSON, TWIN SHARING · TAXES INCLUDED
-                  </p>
+                  <p className="m-0 text-[13px] leading-[1.4] text-muted">Per person, twin sharing · taxes included</p>
                   {/* Seat squares only show on dates with few seats left, so the legend follows them. */}
                   {departures.some((d) => d.seatsLeft > 0 && d.seatsLeft <= FEW_SEATS) && <SeatLegend />}
                 </div>
@@ -185,19 +182,20 @@ async function TripView({ data }: { data: TripPageData }) {
                 <HeadsUps items={trip.callouts} />
                 <TagLegend addOn={tags.addOn} payDirect={tags.payDirect} />
               </div>
-              <div className="flex flex-col gap-6">
+              <RouteSpine>
                 {trip.itinerary.days.map((day, i) => (
-                  <ItineraryDay
-                    key={day.day}
-                    day={`Day ${pad2(day.day)}`}
-                    title={day.title}
-                    date={hasPass ? <SelectedDayDate day={day.day} /> : undefined}
-                    activities={activities[i]}
-                    meals={mealsLine(day)}
-                    stay={day.accommodation ?? "No stay"}
-                  />
+                  <RouteSpineItem key={day.day} last={i === trip.itinerary.days.length - 1} className="pb-10">
+                    <ItineraryDay
+                      day={`Day ${pad2(day.day)}`}
+                      title={day.title}
+                      date={hasPass ? <SelectedDayDate day={day.day} /> : undefined}
+                      activities={activities[i]}
+                      meals={mealsLine(day)}
+                      stay={day.accommodation ?? "No stay"}
+                    />
+                  </RouteSpineItem>
                 ))}
-              </div>
+              </RouteSpine>
             </section>
 
             {hasInclusions && (
@@ -242,7 +240,7 @@ function SeatLegend() {
   return (
     <ul aria-hidden className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
       <li className={item}>
-        <span className={`${sq} bg-seat-amber`} /> Open seat
+        <span className={`${sq} bg-ink`} /> Open seat
       </li>
       <li className={item}>
         <span className={`${sq} bg-tear`} /> Taken
@@ -264,48 +262,49 @@ function TripHeader({
       <Breadcrumb items={crumbs.map((c, i) => ({ label: c.name, href: i < crumbs.length - 1 ? c.path : undefined }))} />
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="type-label text-red">
-            {[ends.from && ends.to ? `${ends.from} → ${ends.to}` : null, destination?.name].filter(Boolean).join(" · ")}
+          <span className="type-label">
+            {[ends.from && ends.to ? `${ends.from} to ${ends.to}` : null, destination?.name].filter(Boolean).join(" · ")}
           </span>
           {trip.isRecommended && <Badge tone="pick">Ghumbo pick</Badge>}
         </div>
-        <h1 className="m-0 text-[clamp(36px,4.5vw,56px)] font-extrabold leading-none tracking-[-0.02em] [font-stretch:125%]">
+        <h1 className="m-0 max-w-[18ch] text-[clamp(48px,7vw,104px)] font-extrabold leading-[0.88] tracking-[-0.01em] [font-stretch:68%] [overflow-wrap:anywhere]">
           {trip.name}
         </h1>
       </div>
-      <ul className="m-0 flex list-none flex-wrap gap-x-7 gap-y-3 p-0 type-label text-ink">
+      <ul className="m-0 flex list-none flex-wrap gap-x-7 gap-y-3 p-0 text-[15px] font-medium leading-tight text-ink">
         <li className="flex items-center gap-2">
-          <Calendar size={20} strokeWidth={1.75} aria-hidden className="text-link" /> {trip.durationDays} days,{" "}
+          <Calendar size={20} strokeWidth={1.75} aria-hidden className="text-ink" /> {trip.durationDays} days,{" "}
           {trip.durationNights} nights
         </li>
         {ends.from && (
           <li className="flex items-center gap-2">
-            <MapPin size={20} strokeWidth={1.75} aria-hidden className="text-link" /> From {ends.from}
+            <MapPin size={20} strokeWidth={1.75} aria-hidden className="text-ink" /> From {ends.from}
           </li>
         )}
         <li className="flex items-center gap-2">
-          <Users size={20} strokeWidth={1.75} aria-hidden className="text-link" /> Fully planned
+          <Users size={20} strokeWidth={1.75} aria-hidden className="text-ink" /> Fully planned
         </li>
       </ul>
     </section>
   );
 }
 
-/** The best moments, under the route line: "DAY 2 · 04:45" beside one line. */
+/** The best moments, under the route line: "Day 2 · 04:45" beside one line, on a spine. */
 function Highlights({ items }: { items: TripNote[] }) {
   if (items.length === 0) return null;
   return (
-    <ol aria-label="Highlights" className="ticket-surface m-0 list-none px-4 pt-0 pb-1 md:px-5">
-      {items.map((h, i) => (
-        <li
-          key={`${h.title}|${h.description}`}
-          className={`grid grid-cols-[minmax(0,1fr)] gap-1 py-3.5 md:grid-cols-[128px_minmax(0,1fr)] md:gap-4 ${i > 0 ? "border-t-[1.5px] border-rule" : ""}`}
-        >
-          <span className="whitespace-nowrap font-mono text-[14px] font-semibold uppercase leading-[1.45]">{h.title}</span>
-          <span className="text-[16px] leading-[1.45]">{h.description}</span>
-        </li>
-      ))}
-    </ol>
+    <div role="group" aria-label="Highlights" className="pt-2">
+      <RouteSpine>
+        {items.map((h, i) => (
+          <RouteSpineItem key={`${h.title}|${h.description}`} last={i === items.length - 1} className="pb-5">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-1 md:grid-cols-[128px_minmax(0,1fr)] md:gap-4">
+              <span className="whitespace-nowrap font-mono text-[14px] leading-[1.45] text-muted">{sentenceCaps(h.title)}</span>
+              <span className="text-[16px] leading-[1.45]">{h.description}</span>
+            </div>
+          </RouteSpineItem>
+        ))}
+      </RouteSpine>
+    </div>
   );
 }
 
@@ -332,9 +331,9 @@ function WhatToPack({ items, className }: { items: TripNote[]; className?: strin
         {items.map((item, i) => (
           <li
             key={`${item.title}|${item.description}`}
-            className={`grid grid-cols-[32px_minmax(0,1fr)] gap-3 py-3 md:py-3.5 ${i > 0 ? "border-t-[1.5px] border-rule" : ""} ${i === 1 ? "md:border-t-0" : ""}`}
+            className={`grid grid-cols-[32px_minmax(0,1fr)] gap-3 py-3 md:py-3.5 ${i > 0 ? "border-t border-rule" : ""} ${i === 1 ? "md:border-t-0" : ""}`}
           >
-            <span className="font-mono text-[14px] font-semibold leading-[1.35] text-red">{pad2(i + 1)}</span>
+            <span className="font-mono text-[14px] leading-[1.35] text-muted">{pad2(i + 1)}</span>
             <span className="flex flex-col gap-0.5">
               <span className="text-[15px] font-semibold leading-[1.35]">{item.title}</span>
               <span className="type-small text-muted">{item.description}</span>
@@ -352,10 +351,10 @@ function TripFaq({ faq, className }: { faq: Trip["faq"]; className?: string }) {
     <section aria-labelledby="h-faq" className={`flex flex-col gap-6 ${className}`}>
       <SectionHeader kicker="FAQ" title={<span id="h-faq">Good questions</span>} />
       {/* <details> keeps every answer in the server HTML (AGENTS.md SEO rule). */}
-      <div className="border-b-2 border-dashed border-tear">
+      <div className="border-b border-rule">
         {faq.map((f, i) => (
-          <details key={f.question} open={i === 0} className="group border-t-2 border-dashed border-tear">
-            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-bold leading-[1.3] [font-stretch:110%] [&::-webkit-details-marker]:hidden">
+          <details key={f.question} open={i === 0} className="group border-t border-rule">
+            <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-bold leading-[1.3] [&::-webkit-details-marker]:hidden">
               <h3 className="m-0 [font:inherit]">{f.question}</h3>
               <ChevronDown size={20} aria-hidden className="shrink-0 transition-transform group-open:rotate-180" />
             </summary>
@@ -372,25 +371,23 @@ function MeetingPoint({ ends, steps, lastDay, className }: { ends: TripPageData[
   return (
     <section aria-labelledby="h-meet" className={`flex flex-col gap-6 ${className}`}>
       <SectionHeader kicker="Meeting point & end point" title={<span id="h-meet">Where we meet</span>} />
-      {/* One ticket, start and end either side of a tear (stacked on phones), as on the design. */}
+      {/* Start and end on one card, split by a hairline (stacked on phones). */}
       <div className="flex flex-col gap-4">
         <div className="ticket-surface flex flex-col md:flex-row">
           <div className="flex min-w-0 flex-1 flex-col gap-2 p-5">
-            <span className="type-label text-link">Start · Day 1{ends.pickupTime && ` · pickup ${ends.pickupTime}`}</span>
-            <h3 className="m-0 text-[18px] font-bold leading-[1.3] [font-stretch:110%]">{ends.fromLong ?? ends.from}</h3>
+            <span className="type-label">
+              Start · Day 1{ends.pickupTime && <> · pickup <span className="font-mono">{ends.pickupTime}</span></>}
+            </span>
+            <h3 className="m-0 text-[18px] font-bold leading-[1.3]">{ends.fromLong ?? ends.from}</h3>
           </div>
           {ends.dropLocation && (
-            <>
-              <TearLine className="md:hidden" />
-              <TearLine orientation="vertical" className="hidden md:block" />
-              <div className="flex min-w-0 flex-1 flex-col gap-2 p-5">
-                <span className="type-label text-red">
-                  End · Day {lastDay}
-                  {ends.dropTime && ` · drop ${ends.dropTime}`}
-                </span>
-                <h3 className="m-0 text-[18px] font-bold leading-[1.3] [font-stretch:110%]">{ends.dropLocation}</h3>
-              </div>
-            </>
+            <div className="flex min-w-0 flex-1 flex-col gap-2 border-t border-rule p-5 md:border-t-0 md:border-l">
+              <span className="type-label">
+                End · Day {lastDay}
+                {ends.dropTime && <> · drop <span className="font-mono">{ends.dropTime}</span></>}
+              </span>
+              <h3 className="m-0 text-[18px] font-bold leading-[1.3]">{ends.dropLocation}</h3>
+            </div>
           )}
         </div>
         {/* The meeting steps, numbered like the packing list, under the ticket. */}
@@ -399,9 +396,9 @@ function MeetingPoint({ ends, steps, lastDay, className }: { ends: TripPageData[
             {steps.map((step, i) => (
               <li
                 key={`${step.title}|${step.description}`}
-                className={`grid grid-cols-[32px_minmax(0,1fr)] gap-3 py-3 md:py-3.5 ${i > 0 ? "border-t-[1.5px] border-rule" : ""}`}
+                className={`grid grid-cols-[32px_minmax(0,1fr)] gap-3 py-3 md:py-3.5 ${i > 0 ? "border-t border-rule" : ""}`}
               >
-                <span className="font-mono text-[14px] font-semibold leading-[1.35] text-red">{pad2(i + 1)}</span>
+                <span className="font-mono text-[14px] leading-[1.35] text-muted">{pad2(i + 1)}</span>
                 <span className="flex flex-col gap-0.5">
                   <span className="text-[15px] font-semibold leading-[1.35]">{step.title.replace(/[.:]$/, "")}</span>
                   <span className="type-small text-muted">{step.description}</span>
@@ -419,8 +416,8 @@ function MeetingPoint({ ends, steps, lastDay, className }: { ends: TripPageData[
 function CallUs({ className }: { className?: string }) {
   if (!supportPhone) return null;
   return (
-    <div className={`flex items-start gap-3 rounded-ticket border-2 border-dashed border-tear px-4 py-4 md:px-5 ${className ?? ""}`}>
-      <Phone size={20} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-link" />
+    <div className={`flex items-start gap-3 rounded-ticket bg-sunk px-4 py-4 md:px-5 ${className ?? ""}`}>
+      <Phone size={20} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-ink" />
       <p className="m-0 text-[14px] leading-[1.45]">
         Questions before you book? Call{" "}
         <a href={supportPhone.href} className="whitespace-nowrap font-semibold text-link underline underline-offset-[3px]">
@@ -472,7 +469,7 @@ function SimilarTrips({ trips, destinationName }: { trips: TourSummary[]; destin
         // whole destination (hills, coast, city), so the destination name is the honest label.
         kicker={`More from ${destinationName ?? "India"}`}
         title="You might also like"
-        action={<TextLink href="/trips">All trips →</TextLink>}
+        action={<TextLink href="/trips">All trips</TextLink>}
       />
       <div className="grid gap-6 md:grid-cols-3">
         {trips.map((t) => (
@@ -486,7 +483,7 @@ function SimilarTrips({ trips, destinationName }: { trips: TourSummary[]; destin
 function ReviewCard({ review }: { review: TripReview }) {
   return (
     <li className="ticket-surface flex flex-col gap-3 px-5 py-[18px]">
-      <span className="font-mono text-[14px] font-semibold text-red" role="img" aria-label={`${review.rating} out of 5`}>
+      <span className="text-[16px] tracking-[0.1em] text-ink" role="img" aria-label={`${review.rating} out of 5`}>
         {"★".repeat(review.rating)}
         <span className="text-tear">{"★".repeat(5 - review.rating)}</span>
       </span>

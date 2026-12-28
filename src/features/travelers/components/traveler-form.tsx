@@ -68,13 +68,13 @@ export function TravelerForm({
       role="group"
       aria-labelledby="new-traveller-h"
       onKeyDown={onKeyDown}
-      className="flex flex-col gap-4 rounded-ticket border-[1.5px] border-passport bg-sunk p-5"
+      className="flex flex-col gap-4 rounded-ticket bg-sunk p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span id="new-traveller-h" className="text-[18px] font-extrabold leading-[1.2] [font-stretch:110%]">
+        <span id="new-traveller-h" className="text-[18px] font-bold leading-[1.2]">
           New traveller
         </span>
-        <span className="font-mono text-[12px] font-medium leading-[1.3] tracking-[0.04em] text-muted">
+        <span className="text-[13px] leading-[1.3] text-muted">
           Saved to your profile for next time
         </span>
       </div>

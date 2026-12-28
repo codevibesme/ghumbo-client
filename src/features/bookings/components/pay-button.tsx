@@ -67,13 +67,13 @@ export function PayButton({
 
   return (
     <span className={cn("flex flex-col gap-2", fullWidth && "w-full", className)}>
-      {/* Every pay action on the canvas is the stamp-red fill: 56px on pages, 48px in rows. */}
+      {/* Pay is the primary ink pill (push reskin): 56px on pages, 48px in rows. Red stays for urgency only. */}
       <Button
         onClick={pay}
         disabled={pending}
         fullWidth={fullWidth}
         size={size}
-        variant="danger"
+        variant="primary"
         className={size === "m" ? "h-12 px-5" : "h-14 text-[17px]"}
       >
         {pending ? "Opening Razorpay…" : label}

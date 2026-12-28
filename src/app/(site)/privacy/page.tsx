@@ -84,10 +84,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>We collect only what we need to run your trip. Each item and its purpose:</p>
-        <div className="overflow-x-auto rounded-ticket border-[1.5px] border-line bg-card">
+        <div className="overflow-x-auto rounded-ticket bg-card">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b-[1.5px] border-line">
+              <tr className="border-b border-rule">
                 <th scope="col" className={tableHead}>
                   What
                 </th>
@@ -98,7 +98,7 @@ const sections: LegalSection[] = [
             </thead>
             <tbody>
               {DATA.map((d) => (
-                <tr key={d.why} className="border-t-[1.5px] border-rule first:border-t-0">
+                <tr key={d.why} className="border-t border-rule first:border-t-0">
                   <td className={`${cell} font-semibold`}>{d.what}</td>
                   <td className={cell}>{d.why}</td>
                 </tr>
@@ -133,10 +133,10 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>We use a few cookies and browser storage keys, all needed for the site to work. None track you across sites.</p>
-        <div className="overflow-x-auto rounded-ticket border-[1.5px] border-line bg-card">
+        <div className="overflow-x-auto rounded-ticket bg-card">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b-[1.5px] border-line">
+              <tr className="border-b border-rule">
                 <th scope="col" className={tableHead}>
                   Name
                 </th>
@@ -150,7 +150,7 @@ const sections: LegalSection[] = [
             </thead>
             <tbody>
               {BROWSER.map((b) => (
-                <tr key={b.name} className="border-t-[1.5px] border-rule first:border-t-0">
+                <tr key={b.name} className="border-t border-rule first:border-t-0">
                   <td className={`${cell} font-mono text-[13px]`}>{b.name}</td>
                   <td className={cell}>{b.what}</td>
                   <td className={cell}>{b.kept}</td>

@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import { TearLine } from "@/components/ui/tear-line";
 import type { Activity } from "@/features/tours/types";
 import { cn } from "@/lib/cn";
 
 /*
- * Times in Plex Mono 24h. Only optional paid extras get ADD-ON; meals you buy
- * yourself get PAY DIRECT. Included items carry no tag.
+ * One day of the itinerary, drawn to sit on a RouteSpine (no card, no outline):
+ * day label + date, condensed title, timed rows on hairlines, then meals and
+ * stay. Times in Plex Mono 24h. Only optional paid extras get "Add-on"; meals
+ * you buy yourself get "Pay direct". Included items carry no tag.
  */
 
 export function ItineraryDay({
@@ -16,36 +17,36 @@ export function ItineraryDay({
   activities,
   meals,
   stay,
-  ground,
   className,
 }: {
   /** "Day 02" */
   day: string;
   title: string;
-  /** "SUN 27 DEC" */
+  /** "Sun 27 Dec" */
   date?: ReactNode;
   activities: Activity[];
   meals?: string;
   stay?: string;
+  /** Kept for callers that still pass it; the day has no notches any more. */
   ground?: string;
   className?: string;
 }) {
   return (
-    <article className={cn("ticket-surface", className)}>
-      <header className="flex items-start justify-between gap-4 px-5 pt-[18px] pb-3.5">
-        <span className="flex flex-col gap-2">
-          <span className="type-label text-red">{day}</span>
-          <h3 className="m-0 type-h3">{title}</h3>
+    <article className={cn("flex flex-col", className)}>
+      <header className="flex flex-col gap-2 pb-3">
+        <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="type-label">{day}</span>
+          {date && <span className="whitespace-nowrap font-mono text-[14px] leading-none text-muted">{date}</span>}
         </span>
-        {date && <span className="whitespace-nowrap pt-0.5 font-mono text-[14px] font-semibold leading-none">{date}</span>}
+        <h3 className="m-0 type-h3">{title}</h3>
       </header>
-      <ol className="m-0 list-none px-5 py-0">
+      <ol className="m-0 list-none p-0">
         {activities.map((a) => (
           <li
             key={`${a.time}-${a.title}`}
-            className="grid grid-cols-[52px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 border-t-[1.5px] border-rule py-3.5 md:grid-cols-[64px_minmax(0,1fr)_auto] md:gap-4"
+            className="grid grid-cols-[52px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 border-t border-rule py-3 md:grid-cols-[64px_minmax(0,1fr)_auto] md:gap-4"
           >
-            <span className="font-mono text-[14px] font-semibold leading-[1.4]">{a.time}</span>
+            <span className="font-mono text-[14px] leading-[1.4] text-muted">{a.time}</span>
             <span className="flex flex-col gap-1">
               <span className="text-[16px] font-semibold leading-[1.35]">{a.title}</span>
               {a.note && <span className="type-small text-muted">{a.note}</span>}
@@ -61,8 +62,7 @@ export function ItineraryDay({
       </ol>
       {(meals || stay) && (
         <>
-          <TearLine ground={ground} />
-          <div className="grid grid-cols-[1fr_2fr] gap-4 px-5 py-4">
+          <div className={cn("grid gap-4 border-t border-rule pt-3", meals && stay && "grid-cols-[1fr_2fr]")}>
             {meals && (
               <span className="flex flex-col gap-1.5">
                 <span className="type-stub text-muted">Meals</span>

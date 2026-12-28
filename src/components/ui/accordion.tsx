@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 /* ------------------------------------------------------------------ */
-/* Accordion · dashed tear between items, one open at a time            */
+/* Accordion · hairline between items, one open at a time             */
 /* ------------------------------------------------------------------ */
 
 export function Accordion({
@@ -15,7 +15,7 @@ export function Accordion({
     <RadixAccordion.Root
       type="single"
       collapsible
-      className={cn("border-b-2 border-dashed border-tear", className)}
+      className={cn("border-b border-rule", className)}
       {...(props as Omit<RadixAccordion.AccordionSingleProps, "type">)}
     />
   );
@@ -28,7 +28,7 @@ export function AccordionItem({
   ...props
 }: Omit<ComponentProps<typeof RadixAccordion.Item>, "children"> & { question: ReactNode; children: ReactNode }) {
   return (
-    <RadixAccordion.Item className={cn("border-t-2 border-dashed border-tear", className)} {...props}>
+    <RadixAccordion.Item className={cn("border-t border-rule", className)} {...props}>
       <RadixAccordion.Header asChild>
         <h3>
           <RadixAccordion.Trigger className="group flex min-h-16 w-full cursor-pointer items-center justify-between gap-4 py-4 text-left type-h4 text-ink">

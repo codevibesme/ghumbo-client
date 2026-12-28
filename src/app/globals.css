@@ -14,53 +14,54 @@
 :root {
   color-scheme: light;
 
-  /* Grounds and surfaces */
-  --g-stock: #f2f4ec; /* Ticket stock · page ground, notch fill */
-  --g-card: #ffffff; /* Card white · cards, inputs */
-  --g-sunk: #f7f8f3; /* Prefix cells, strips */
+  /* Grounds and surfaces ("Ticket, grown up" · push reskin, Dec 2026) */
+  --g-stock: #f5f4f0; /* Paper · page ground, notch fill */
+  --g-card: #ffffff; /* Cards, inputs */
+  --g-sunk: #efede7; /* Quiet fills: strips, review cards, code cells */
 
   /* Text and lines */
-  --g-ink: #1a2230; /* Body text */
-  --g-line: #1a2230; /* 1.5px outlines */
-  --g-muted: #4b5563; /* Secondary text */
-  --g-placeholder: #6b7280;
-  --g-tear: #b9c0ae; /* 2px dashed tear lines, taken seats */
-  --g-rule: #e2e5dc; /* Hairlines, sold-out chip, disabled */
-  --g-dash-muted: #4b5563; /* Pay-direct dashed outline */
+  --g-ink: #121b26; /* Text, route lines, primary fills */
+  --g-line: #d4d0c6; /* Field borders only; boxes have no outlines */
+  --g-muted: #4b5462; /* Secondary text */
+  --g-placeholder: #7a828e;
+  --g-tear: #dedbd3; /* Perforation on the pass, taken seats */
+  --g-rule: #dedbd3; /* Hairlines, disabled */
+  --g-dash-muted: #9aa3ae;
 
-  /* Passport (primary) */
-  --g-passport: #1f3a5f; /* Fill: primary buttons, selected outlines */
-  --g-passport-hover: #152b48;
-  --g-on-passport: #f2f4ec;
-  --g-link: #1f3a5f; /* Passport as text: links, tertiary */
-  --g-passport-tint: #e3eaf3; /* Received, add-on chips */
+  /* Primary = ink (the old passport navy is retired) */
+  --g-passport: #121b26; /* Fill: primary buttons, selected states */
+  --g-passport-hover: #26303d;
+  --g-on-passport: #f5f4f0;
+  --g-link: #121b26; /* Links are ink, underlined */
+  --g-passport-tint: #e7e5df; /* Chips, selected tints */
 
-  /* Stamp red */
-  --g-red: #c2362b; /* Text/border: kickers, PEAK, errors */
-  --g-red-fill: #c2362b; /* Solid fills: last seat, destructive confirm */
+  /* Red: urgency, errors, the terminal stop. Nothing else. */
+  --g-red: #b83a2c;
+  --g-red-fill: #b83a2c;
   --g-on-red: #ffffff;
 
-  /* Seats and status */
-  --g-signal: #2e8b6a; /* Open seat squares only */
-  --g-green: #1c6247; /* Open / booked text */
-  --g-green-tint: #dcefe6;
-  --g-seat-amber: #b07a00; /* Few-left seat squares only */
-  --g-amber: #7a5200; /* Few left / confirming text */
-  --g-amber-tint: #fbebc4;
+  /* Seats and status: plain text with a small dot, no tinted pills */
+  --g-signal: #2f6b4f; /* Open seat squares only */
+  --g-green: #2f6b4f; /* Confirmed / open dot + text */
+  --g-green-tint: #e7e5df;
+  --g-seat-amber: #a06a00;
+  --g-amber: #8a5a00; /* Pending / confirming */
+  --g-amber-tint: #e7e5df;
 
-  /* Departure board, footer */
-  --g-board: #141a24;
-  --g-board-rule: #2a3342;
-  --g-board-dash: #3a4352;
-  --g-board-label: #b9c0ae;
-  --g-on-board: #f2f4ec;
-  --g-flap: #f4d35e; /* Flap yellow · data on the board */
-  --g-coral: #ff8a7a; /* Logo pin on dark only */
+  /* Night: departure board, footer */
+  --g-board: #0f1620;
+  --g-board-rule: #222c39;
+  --g-board-dash: #2a3442;
+  --g-board-label: #9aa3ae;
+  --g-on-board: #f5f4f0;
+  --g-flap: #f5f4f0; /* Data on the board (was flap yellow) */
+  --g-flap-tile: #2a3546; /* Split-flap tiles */
+  --g-coral: #e8604e; /* Red stop on night */
 
   /* Bits */
-  --g-knob-off: #1a2230;
-  --g-stamp-backing: rgb(255 255 255 / 0.88);
-  --g-focus: #1f3a5f;
+  --g-knob-off: #121b26;
+  --g-stamp-backing: rgb(255 255 255 / 0.9);
+  --g-focus: #121b26;
 }
 
 /* Dark values. Written twice: once for the OS preference (unless the user
@@ -156,6 +157,7 @@
   --color-board-label: var(--g-board-label);
   --color-on-board: var(--g-on-board);
   --color-flap: var(--g-flap);
+  --color-flap-tile: var(--g-flap-tile);
   --color-coral: var(--g-coral);
   --color-knob-off: var(--g-knob-off);
   --color-stamp-backing: var(--g-stamp-backing);
@@ -189,71 +191,71 @@
   /* One breakpoint in the system: 720px. md: = desktop layout. */
   --breakpoint-md: 45rem;
 
-  --radius-ticket: 6px; /* cards, buttons, inputs */
+  --radius-ticket: 14px; /* cards, panels */
+  --radius-field: 4px; /* inputs, small chips */
   --radius-chip: 4px; /* badges, chips */
 }
 
 /* ------------------------------------------------------------------------ */
 /* Type scale. Mobile size first, desktop from 720px.                        */
-/* Archivo uses its width axis; display weights sit at 110–125% stretch.     */
+/* Archivo width axis: display/h1/h2 at 68% (condensed), h3 at 72%.         */
 /* ------------------------------------------------------------------------ */
 
 @utility type-display {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: -0.03em;
-  font-size: 44px;
-  line-height: 1;
+  font-stretch: 68%;
+  letter-spacing: -0.01em;
+  font-size: 64px;
+  line-height: 0.88;
   @media (width >= 45rem) {
-    font-size: 88px;
-    line-height: 0.95;
+    font-size: 132px;
+    line-height: 0.86;
   }
 }
 
 @utility type-h1 {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: -0.02em;
-  font-size: 36px;
-  line-height: 1.05;
+  font-stretch: 68%;
+  letter-spacing: -0.01em;
+  font-size: 48px;
+  line-height: 0.9;
   @media (width >= 45rem) {
-    font-size: 56px;
-    line-height: 1;
+    font-size: 84px;
+    line-height: 0.88;
   }
 }
 
 @utility type-h2 {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-stretch: 125%;
-  letter-spacing: -0.02em;
-  font-size: 28px;
-  line-height: 1.1;
+  font-stretch: 68%;
+  letter-spacing: -0.01em;
+  font-size: 38px;
+  line-height: 0.92;
   @media (width >= 45rem) {
-    font-size: 40px;
-    line-height: 1.05;
+    font-size: 56px;
+    line-height: 0.9;
   }
 }
 
 @utility type-h3 {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-stretch: 115%;
-  letter-spacing: -0.01em;
-  font-size: 19px;
-  line-height: 1.2;
+  font-stretch: 72%;
+  letter-spacing: -0.005em;
+  font-size: 24px;
+  line-height: 1;
   @media (width >= 45rem) {
-    font-size: 22px;
-    line-height: 1.15;
+    font-size: 28px;
+    line-height: 0.98;
   }
 }
 
 @utility type-h4 {
   font-family: var(--font-sans);
   font-weight: 700;
-  font-stretch: 110%;
   font-size: 17px;
   line-height: 1.3;
   @media (width >= 45rem) {
@@ -285,34 +287,29 @@
   line-height: 1.45;
 }
 
-/* Kickers, field labels, section eyebrows. */
+/* Kickers, field labels, section eyebrows: sentence case, never caps. */
 @utility type-label {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 12px;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--g-muted);
 }
 
-/* Small caps inside ticket stubs ("Next departure", "From, per person"). */
+/* Small labels inside the pass ("Next departure", "From, per person"). */
 @utility type-stub {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 11px;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
+  line-height: 1.2;
 }
 
-/* Dates, references, times: "SAT 26 DEC · 11:00 · GH-26DEC-4821". */
+/* Dates, references, times: "Sat 26 Dec · 11:00 · GH-26DEC-4821". */
 @utility type-data {
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 15px;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  line-height: 1.25;
   @media (width >= 45rem) {
     font-size: 16px;
   }
@@ -321,19 +318,17 @@
 @utility type-price-l {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-stretch: 115%;
   letter-spacing: -0.02em;
   font-size: 30px;
   line-height: 1;
   @media (width >= 45rem) {
-    font-size: 36px;
+    font-size: 40px;
   }
 }
 
 @utility type-price-m {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-stretch: 115%;
   letter-spacing: -0.02em;
   font-size: 22px;
   line-height: 1;
@@ -345,7 +340,7 @@
 @utility type-price-s {
   font-family: var(--font-sans);
   font-weight: 800;
-  font-stretch: 115%;
+  letter-spacing: -0.02em;
   font-size: 18px;
   line-height: 1;
   @media (width >= 45rem) {
@@ -368,16 +363,20 @@
   }
 }
 
-/* White card with the 1.5px ink outline. Never overflow: hidden (notches). */
+/* White card, no outline (push reskin). Never overflow: hidden (notches). */
 @utility ticket-surface {
   background-color: var(--g-card);
-  border: 1.5px solid var(--g-line);
-  border-radius: 6px;
+  border-radius: 14px;
 }
 
-/* Wrap any departure board / footer: keeps focus rings flap yellow. */
+/* Wrap any night surface (board, footer, dark cards): paper focus rings and
+   the lighter red / green that read on night. */
 @utility on-board {
-  --g-focus: var(--g-flap);
+  --g-focus: var(--g-on-board);
+  --g-red: #ff9385;
+  --g-green: #7fc8a4;
+  --g-ink: var(--g-on-board);
+  --g-muted: var(--g-board-label);
 }
 
 @layer base {
@@ -401,5 +400,22 @@
   ::selection {
     background-color: var(--g-passport-tint);
     color: var(--g-ink);
+  }
+}
+
+/* Split-flap: departure tiles flip in once on load. Static for reduced motion. */
+@keyframes g-flap {
+  from {
+    transform: rotateX(-90deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}
+@utility flap-in {
+  animation: g-flap 420ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  transform-origin: 50% 50%;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }

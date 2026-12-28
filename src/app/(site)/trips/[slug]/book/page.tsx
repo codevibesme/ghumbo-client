@@ -69,10 +69,10 @@ async function Checkout({ data, searchParams }: { data: TripPageData } & Pick<Pa
 
   if (!departure) {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-ticket border-2 border-dashed border-tear px-6 py-8">
+      <div className="flex flex-col items-start gap-3 rounded-ticket bg-sunk px-6 py-8">
         <h1 className="m-0 type-h2">No dates open right now</h1>
         <p className="m-0 type-body text-muted">New departures for {trip.name} are on the way.</p>
-        <Link href={`/trips/${trip.slug}`}>Back to the trip →</Link>
+        <Link href={`/trips/${trip.slug}`}>Back to the trip</Link>
       </div>
     );
   }
@@ -83,7 +83,8 @@ async function Checkout({ data, searchParams }: { data: TripPageData } & Pick<Pa
     <>
       <div className="flex flex-col gap-2.5">
         <Kicker>
-          {sentenceDate(departure.start)} · {seatsLine(departure.seatsLeft)}
+          <span className="font-mono">{sentenceDate(departure.start)}</span> ·{" "}
+          <span className={seatState(departure.seatsLeft) === "open" ? undefined : "text-red"}>{seatsLine(departure.seatsLeft)}</span>
         </Kicker>
         <h1 className="m-0 type-h1">Who’s coming to {trip.name}?</h1>
         <p className="m-0 max-w-[58ch] text-[18px] leading-normal text-muted">
@@ -97,6 +98,7 @@ async function Checkout({ data, searchParams }: { data: TripPageData } & Pick<Pa
           length: duration(trip.durationDays, trip.durationNights),
           image: imageOf(trip.assets.find((a) => a.type === "image"), trip.name),
           from: ends.from,
+          to: ends.to,
         }}
         departure={departure}
         initialTravellers={ids}
